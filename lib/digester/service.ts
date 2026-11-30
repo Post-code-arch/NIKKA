@@ -1,7 +1,7 @@
 import { and, eq, inArray, max } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { isMockMode } from "@/lib/atlas/config";
-import { resolveLlm } from "@/lib/models/registry";
+import { availableLlms, resolveLlm } from "@/lib/models/registry";
 import type { Origin } from "@/lib/domain/field";
 import { DigestError, callJson } from "./llm";
 import { attachImages, describeImages, imagesBlock, imagesOf } from "./images";
@@ -58,7 +58,12 @@ export interface DigestView {
   briefRaw: string;
   maturity: number;
   state: DigestState;
-  llm: { mock: boolean; model: string | null; estimatedUsdPerCall: number };
+  llm: {
+    mock: boolean;
+    model: string | null;
+    options: { id: string; label: string; inputUsdPerM: number; outputUsdPerM: number }[];
+    estimatedUsdPerCall: number;
+  };
 }
 
 /** Rough estimate shown before any LLM call (PRD rule: no paid call without a visible cost). */
@@ -72,14 +77,37 @@ export function estimateLlmUsd(briefChars: number, modelId?: string): number {
   return Math.round(((tokensIn * inPrice + 3000 * outPrice) / 1e6) * 10000) / 10000;
 }
 
+/** The LLM that digests this project's brief: its own choice, else the default one. */
+function digestModel(project: ReturnType<typeof loadProject>): string | undefined {
+  return resolveLlm(project.settings.defaultModels?.llm)?.id;
+}
+
 export function getDigest(projectId: string): DigestView {
   const project = loadProject(projectId);
+  const model = isMockMode() ? null : (digestModel(project) ?? null);
   return {
     briefRaw: project.briefRaw,
     maturity: project.maturity,
     state: readState(project),
-    llm: { mock: isMockMode(), model: isMockMode() ? null : (resolveLlm()?.id ?? null), estimatedUsdPerCall: estimateLlmUsd(project.briefRaw.length) },
+    llm: {
+      mock: isMockMode(),
+      model,
+      options: availableLlms().map(({ id, label, inputUsdPerM, outputUsdPerM }) => ({ id, label, inputUsdPerM, outputUsdPerM })),
+      estimatedUsdPerCall: estimateLlmUsd(project.briefRaw.length, model ?? undefined),
+    },
   };
+}
+
+/** Picks the LLM that digests this project's brief (an enabled one). */
+export function setDigestModel(projectId: string, modelId: string): DigestView {
+  const project = loadProject(projectId);
+  if (!availableLlms().some((m) => m.id === modelId)) throw new DigestError("Ce LLM n'est pas activé", 400);
+  getDb()
+    .update(schema.projects)
+    .set({ settings: { ...project.settings, defaultModels: { ...project.settings.defaultModels, llm: modelId } }, updatedAt: Date.now() })
+    .where(eq(schema.projects.id, projectId))
+    .run();
+  return getDigest(projectId);
 }
 
 // --- stamping ------------------------------------------------------------------------
@@ -139,16 +167,17 @@ export async function analyzeBrief(projectId: string, briefRaw: string): Promise
   const brief = briefRaw.trim();
   if (!brief) throw new DigestError("Le brief est vide", 400);
   const previous = readState(project);
+  const model = digestModel(project);
   // The images are read while the brief is diagnosed (two calls at once).
   const [diagnosis, captions] = await Promise.all([
-    callJson("diagnose", DiagnosisSchema, { brief }),
+    callJson("diagnose", DiagnosisSchema, { brief }, {}, { model }),
     describeImages(previous.images, /\b(le|la|les|des|une|est|pour|avec)\b/i.test(brief) ? "French" : "the language of the brief (English if unsure)"),
   ]);
   const images = previous.images.map((im, i) => ({ ...im, subject: captions[i]?.subject, caption: captions[i]?.description }));
   const vars = { level: diagnosis.level, language: diagnosis.language };
   const withImages = (s: DigestState) => [brief, imagesBlock(s)].filter(Boolean).join("\n\n");
   const draft = DigestStateSchema.parse({ applied: previous.applied, images });
-  const ext = await callJson("extract", ExtractionSchema, { brief: withImages(draft) }, vars);
+  const ext = await callJson("extract", ExtractionSchema, { brief: withImages(draft) }, vars, { model });
 
   const state: DigestState = DigestStateSchema.parse({ applied: previous.applied, images });
   state.diagnosis = diagnosis;
@@ -176,24 +205,25 @@ export async function proposeLevel(projectId: string, level: Level): Promise<Dig
   const brief = [briefRaw, imagesBlock(state)].filter(Boolean).join("\n\n");
   const vars = { language: state.diagnosis?.language ?? "fr" };
   const ctx = context(state);
+  const model = digestModel(project);
 
   if (level === 1) throw new DigestError("L'idée vient du brief : modifie-la directement", 400);
   if (level === 2) {
     // From a bare idea: 2-3 distinct directions to choose from. Otherwise one proposal.
     const fromIdea = (state.diagnosis?.level ?? 1) === 1 && state.concept?.pitch.origin !== "extracted";
     if (fromIdea) {
-      const { options } = await callJson("concepts", ConceptOptionsSchema, { brief, context: ctx }, vars);
+      const { options } = await callJson("concepts", ConceptOptionsSchema, { brief, context: ctx }, vars, { model });
       state.conceptOptions = options;
       state.concept = undefined;
     } else {
-      state.concept = stampConcept(await callJson("concept", ConceptSchema, { brief, context: ctx }, vars), "proposed");
+      state.concept = stampConcept(await callJson("concept", ConceptSchema, { brief, context: ctx }, vars, { model }), "proposed");
     }
   } else if (level === 3) {
     if (!state.concept) throw new DigestError("Il faut d'abord un concept (niveau 2)", 400);
-    state.treatment = stampTreatment(await callJson("treatment", TreatmentSchema, { brief, context: ctx }, vars), "proposed");
+    state.treatment = stampTreatment(await callJson("treatment", TreatmentSchema, { brief, context: ctx }, vars, { model }), "proposed");
   } else {
     if (!state.treatment) throw new DigestError("Il faut d'abord un traitement (niveau 3)", 400);
-    state.breakdown = stampBreakdown(await callJson("breakdown", BreakdownSchema, { brief, context: ctx }, vars), "proposed");
+    state.breakdown = stampBreakdown(await callJson("breakdown", BreakdownSchema, { brief, context: ctx }, vars, { model }), "proposed");
   }
   // A new proposal is not validated, nor anything below it.
   state.validatedLevel = Math.min(state.validatedLevel, level - 1);

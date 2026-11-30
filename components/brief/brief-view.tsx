@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { BriefImages, entityOfImage } from "./brief-images";
+import { LlmPicker } from "./llm-picker";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { ANGLE_LABEL, MOVEMENT_LABEL, SCALE_LABEL } from "@/lib/camera/labels";
@@ -220,6 +221,16 @@ function Digester({ projectId }: { projectId: string }) {
           }}
           onAssign={(assetId, entity) => void act("assign", `${url}/assign`, { assetId, entity })}
         />
+        {!view.llm.mock && (
+          <LlmPicker
+            value={view.llm.model}
+            options={view.llm.options}
+            disabled={!!busy}
+            onPick={async (model) => {
+              await act("llm", `${url}/llm`, { model });
+            }}
+          />
+        )}
         <Button disabled={!brief.trim() || !!busy} onClick={() => void act("analyze", `${url}/analyze`, { briefRaw: brief })}>
           {busy === "analyze" ? <Loader2 className="animate-spin" /> : <Sparkles />}
           {busy === "analyze"
@@ -230,7 +241,7 @@ function Digester({ projectId }: { projectId: string }) {
         </Button>
         <p className="-mt-1 text-center text-[10px] text-muted-foreground">
           {cost}
-          {!view.llm.mock && !view.llm.model && <span className="text-destructive"> · NIKKA_LLM_MODEL manquant dans .env.local</span>}
+          {!view.llm.mock && !view.llm.model && <span className="text-destructive"> · aucun LLM activé : choisis-en un ci-dessus</span>}
         </p>
         {state.diagnosis && state.validatedLevel > 0 && (
           <p className="-mt-2 text-center text-[10px] text-origin-proposed">Réanalyser repart de zéro (les références et plans déjà créés restent).</p>

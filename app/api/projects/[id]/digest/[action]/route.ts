@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { handle, json, notFound, parseBody } from "@/lib/api/http";
-import { analyzeBrief, assignBriefImage, chooseConcept, proposeLevel, setBriefImages, validateLevel } from "@/lib/digester/service";
+import { analyzeBrief, assignBriefImage, chooseConcept, proposeLevel, setBriefImages, setDigestModel, validateLevel } from "@/lib/digester/service";
 
 type Ctx = { params: Promise<{ id: string; action: string }> };
 
@@ -22,6 +22,8 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
       const b = await parseBody(req, z.object({ assetId: z.string().min(1), entity: z.string().max(200).nullable() }));
       return json(assignBriefImage(id, b.assetId, b.entity));
     }
+    case "llm":
+      return json(setDigestModel(id, (await parseBody(req, z.object({ model: z.string().min(1).max(200) }))).model));
     case "validate":
       return json(validateLevel(id, (await parseBody(req, z.object({ level }))).level));
     default:

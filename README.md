@@ -78,7 +78,7 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 
 - **Images du brief** : glisse tes photos (produit, modèle, logo, ambiance). À l'analyse, le LLM les lit, les rattache aux références (modifiable sous chaque vignette) et écrit les descripteurs d'après elles ; en validant, elles deviennent les vues de la bible.
 - **Valider et passer au storyboard** (barre du haut) : valide tous les niveaux, crée la bible et les plans, ouvre le storyboard.
-- LLM par défaut : **Gemini 3.5 Flash Lite** (≈ 4× plus rapide que DeepSeek sur un brief, lit les images). Un brief complet avec images s'analyse en ~20 s.
+- **LLM de digestion** (sélecteur au-dessus de « Analyser », mémorisé par projet) : un des LLM activés, ou cherche-en un dans le catalogue Atlas pour l'activer. Par défaut **Gemini 3.5 Flash Lite** (≈ 4× plus rapide que DeepSeek sur un brief, lit les images). Un brief complet avec images s'analyse en ~20 s.
 - **Jauge de maturité** : idée → concept → traitement → découpage, avec ce qui manque à chaque niveau.
 - Ce que le brief contient est **extrait** tel quel (badge gris) ; le premier niveau manquant est **proposé** (ambre). Depuis une simple idée : 2 à 3 pistes de concept, tu en choisis une.
 - Chaque champ s'édite sur place (il passe en **validé**, vert). **Valider ce niveau**, **Régénérer**, **Descendre au niveau suivant**.
