@@ -119,7 +119,7 @@ describe("LLM output validation", () => {
     const seen: string[] = [];
     const answers = ['{"level": 7}', '{"level": 2, "language": "fr", "summary": "ok", "gaps": {}}'];
     setDigesterChat(async (messages) => {
-      seen.push(messages.at(-1)!.content);
+      seen.push(String(messages.at(-1)!.content));
       return answers.shift()!;
     });
     const d = await callJson("diagnose", DiagnosisSchema, { brief: "x" });

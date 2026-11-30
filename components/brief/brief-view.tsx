@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowRight, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { BriefImages, entityOfImage } from "./brief-images";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { ANGLE_LABEL, MOVEMENT_LABEL, SCALE_LABEL } from "@/lib/camera/labels";
@@ -17,7 +19,7 @@ import {
 } from "@/lib/digester/schemas";
 import type { DigestView } from "@/lib/digester/service";
 import { TAG_COLOR_VAR, TAG_LABEL } from "@/lib/refs/views";
-import { api } from "@/lib/store/api";
+import { api, assetUrl } from "@/lib/store/api";
 import { useProjectStore } from "@/lib/store/project-store";
 import { cn } from "@/lib/utils";
 
@@ -114,7 +116,20 @@ function Digester({ projectId }: { projectId: string }) {
   const [brief, setBrief] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const router = useRouter();
   const url = `/api/projects/${projectId}/digest`;
+
+  // Seconds spent on the current LLM step (shown so a long wait is never silent).
+  useEffect(() => {
+    if (!busy) return;
+    const start = Date.now();
+    const t = setInterval(() => setElapsed(Math.round((Date.now() - start) / 1000)), 500);
+    return () => {
+      clearInterval(t);
+      setElapsed(0);
+    };
+  }, [busy]);
 
   useEffect(() => {
     void api<DigestView>(url).then((v) => {
@@ -197,9 +212,21 @@ function Digester({ projectId }: { projectId: string }) {
           placeholder="Une femme attend sur un quai un train qui ne vient jamais."
           className="min-h-48 w-full flex-1 resize-none rounded-md bg-surface p-3 text-xs leading-relaxed outline-none placeholder:text-muted-foreground/50 focus:ring-1 focus:ring-ring"
         />
+        <BriefImages
+          state={state}
+          disabled={!!busy}
+          onChange={async (images) => {
+            await act("images", `${url}/images`, { images });
+          }}
+          onAssign={(assetId, entity) => void act("assign", `${url}/assign`, { assetId, entity })}
+        />
         <Button disabled={!brief.trim() || !!busy} onClick={() => void act("analyze", `${url}/analyze`, { briefRaw: brief })}>
           {busy === "analyze" ? <Loader2 className="animate-spin" /> : <Sparkles />}
-          {state.diagnosis ? "Réanalyser le brief" : "Analyser le brief"}
+          {busy === "analyze"
+            ? `${state.images.length ? "Lecture du brief et des images" : "Lecture du brief"}… ${elapsed} s`
+            : state.diagnosis
+              ? "Réanalyser le brief"
+              : "Analyser le brief"}
         </Button>
         <p className="-mt-1 text-center text-[10px] text-muted-foreground">
           {cost}
@@ -240,6 +267,18 @@ function Digester({ projectId }: { projectId: string }) {
 
       {/* Levels */}
       <div className="min-w-0 flex-1 space-y-3 overflow-y-auto pr-1">
+        {state.diagnosis && (
+          <NextStep
+            state={state}
+            busy={busy}
+            elapsed={elapsed}
+            onValidateAll={async () => {
+              await act("validate-4", `${url}/validate`, { level: 4 });
+            }}
+            onPropose={() => void propose(4)}
+            onOpen={() => router.push("/storyboard")}
+          />
+        )}
         {!state.diagnosis && (
           <div className="grid h-full place-items-center text-center text-xs text-muted-foreground">
             <div>
@@ -263,12 +302,72 @@ function Digester({ projectId }: { projectId: string }) {
             )}
             {panel(2, <ConceptLevel state={state} busy={!!busy} onChoose={(i) => void act("choose", `${url}/choose`, { index: i })} onUpdate={(c) => void update(2, c)} />, !!state.concept || !!state.conceptOptions)}
             {(state.treatment || state.validatedLevel >= 2 || state.diagnosis.level >= 2) &&
-              panel(3, state.treatment ? <TreatmentLevel t={state.treatment} applied={state.validatedLevel >= 3} onUpdate={(t) => void update(3, t)} /> : <Empty />, !!state.treatment)}
+              panel(3, state.treatment ? <TreatmentLevel t={state.treatment} state={state} applied={state.validatedLevel >= 3} onUpdate={(t) => void update(3, t)} /> : <Empty />, !!state.treatment)}
             {(state.breakdown || state.validatedLevel >= 3) &&
               panel(4, state.breakdown ? <BreakdownLevel b={state.breakdown} t={state.treatment} applied={state.validatedLevel >= 4} onUpdate={(b) => void update(4, b)} /> : <Empty />, !!state.breakdown)}
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The main way forward, always at the top: validate everything and open the
+ * storyboard, or propose the breakdown when it is missing.
+ */
+function NextStep({
+  state,
+  busy,
+  elapsed,
+  onValidateAll,
+  onPropose,
+  onOpen,
+}: {
+  state: DigestState;
+  busy: string | null;
+  elapsed: number;
+  onValidateAll: () => Promise<void>;
+  onPropose: () => void;
+  onOpen: () => void;
+}) {
+  const shots = state.breakdown?.sequences.reduce((n, s) => n + s.shots.length, 0) ?? 0;
+  const seconds = state.breakdown?.sequences.reduce((n, s) => n + s.shots.reduce((m, sh) => m + sh.durationSec, 0), 0) ?? 0;
+  const done = state.validatedLevel >= 4;
+  return (
+    <div className="island sticky top-0 z-10 flex flex-wrap items-center gap-3 p-3">
+      <div className="min-w-0 flex-1 text-xs">
+        {done ? (
+          <>
+            <span className="text-origin-validated">Storyboard prêt</span>
+            <span className="text-muted-foreground"> · {shots} plans · {seconds} s · la bible et les plans sont créés</span>
+          </>
+        ) : state.breakdown ? (
+          <>
+            <span>Découpage prêt à valider</span>
+            <span className="text-muted-foreground"> · {shots} plans · {seconds} s · tu peux encore tout modifier ci-dessous</span>
+          </>
+        ) : (
+          <span className="text-muted-foreground">Il manque le découpage en plans pour passer au storyboard.</span>
+        )}
+      </div>
+      {done ? (
+        <Button onClick={onOpen}>
+          Ouvrir le storyboard <ArrowRight />
+        </Button>
+      ) : state.breakdown ? (
+        <Button
+          disabled={!!busy}
+          onClick={() => void onValidateAll().then(onOpen)}
+          title="Valide tous les niveaux : crée la bible et les plans, puis ouvre le storyboard"
+        >
+          {busy === "validate-4" ? <Loader2 className="animate-spin" /> : <Check />} Valider et passer au storyboard <ArrowRight />
+        </Button>
+      ) : (
+        <Button disabled={!!busy || !state.treatment} onClick={onPropose}>
+          {busy === "propose-4" ? <><Loader2 className="animate-spin" /> Découpage… {elapsed} s</> : <><Sparkles /> Proposer le découpage</>}
+        </Button>
+      )}
     </div>
   );
 }
@@ -342,7 +441,8 @@ function ConceptLevel({ state, busy, onChoose, onUpdate }: { state: DigestState;
 
 const ENTITY_TAGS = { character: TAG_LABEL.character, location: TAG_LABEL.location, object: TAG_LABEL.object, look: TAG_LABEL.look } as const;
 
-function TreatmentLevel({ t, applied, onUpdate }: { t: StoredTreatment; applied: boolean; onUpdate: (t: StoredTreatment) => void }) {
+function TreatmentLevel({ t, state, applied, onUpdate }: { t: StoredTreatment; state: DigestState; applied: boolean; onUpdate: (t: StoredTreatment) => void }) {
+  const imagesFor = (name: string) => state.images.flatMap((im, i) => (entityOfImage(state, i) === name ? [{ ...im, n: i + 1 }] : []));
   const setEntity = (i: number, patch: Partial<StoredTreatment["entities"][number]>) =>
     onUpdate({ ...t, entities: t.entities.map((e, j) => (j === i ? { ...e, ...patch, origin: "validated" } : e)) });
   const setSeq = (i: number, patch: Partial<StoredTreatment["sequences"][number]>) =>
@@ -380,6 +480,14 @@ function TreatmentLevel({ t, applied, onUpdate }: { t: StoredTreatment; applied:
                   <Trash2 className="size-3.5" />
                 </button>
               </div>
+              {imagesFor(e.name).length > 0 && (
+                <div className="mb-1.5 flex gap-1">
+                  {imagesFor(e.name).map((im) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={im.assetId} src={assetUrl(im.assetId)} alt={im.subject ?? ""} title={`Image ${im.n} · deviendra une vue de la référence`} className="size-10 rounded object-cover" />
+                  ))}
+                </div>
+              )}
               <EditText value={e.descriptor} placeholder="Descripteur visuel (injecté tel quel dans les prompts)" onCommit={(descriptor) => setEntity(i, { descriptor })} />
             </div>
           ))}

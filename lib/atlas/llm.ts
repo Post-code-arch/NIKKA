@@ -1,12 +1,16 @@
 import OpenAI from "openai";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { assertUnderCap, recordLlmSpend } from "./budget";
 import { ATLAS_LLM_BASE, assertServer, getApiKey, isMockMode } from "./config";
 import { ensureProxy, parseOrThrow } from "./http";
 import { ChatCompletionSchema } from "./schemas";
 
+/** Text, or text and images (vision models). */
+export type ChatContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
-  content: string;
+  content: string | ChatContentPart[];
 }
 
 export interface ChatOptions {
@@ -41,7 +45,8 @@ export async function defaultLlmModel(): Promise<string> {
 export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Promise<ChatResult> {
   assertServer();
   if (isMockMode()) {
-    const last = messages.filter((m) => m.role === "user").at(-1)?.content ?? "";
+    const lastContent = messages.filter((m) => m.role === "user").at(-1)?.content ?? "";
+    const last = typeof lastContent === "string" ? lastContent : lastContent.map((p) => (p.type === "text" ? p.text : "[image]")).join(" ");
     return { text: opts.json ? "{}" : `[mock] ${last.slice(0, 80)}`, model: "mock/llm" };
   }
   await ensureProxy();
@@ -49,7 +54,7 @@ export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Pro
   await assertUnderCap(`LLM ${model}`);
   const raw = await getLlmClient().chat.completions.create({
     model,
-    messages,
+    messages: messages as ChatCompletionMessageParam[],
     temperature: opts.temperature,
     max_tokens: opts.maxTokens,
     ...(opts.json ? { response_format: { type: "json_object" as const } } : {}),

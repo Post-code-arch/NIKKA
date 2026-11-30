@@ -44,7 +44,24 @@ export const ConceptOptionsSchema = z.object({
 });
 
 export const EntityTagSchema = z.enum(["character", "location", "object", "look"]);
-export const EntitySchema = z.object({ name: text.min(1), tag: EntityTagSchema, descriptor: text });
+export const EntitySchema = z.object({
+  name: text.min(1),
+  tag: EntityTagSchema,
+  descriptor: text,
+  /** Numbers of the brief images that show this entity (1-based). */
+  images: z.array(z.number().int().positive()).max(12).optional(),
+});
+
+/** An image given with the brief; caption/subject come from the LLM, entity from the user. */
+export const BriefImageSchema = z.object({
+  assetId: z.string().min(1),
+  name: z.string().max(200).optional(),
+  subject: z.string().max(200).optional(),
+  caption: z.string().max(2000).optional(),
+  /** Set by the user: the entity this image shows ("" = none). Overrides the LLM's link. */
+  entity: z.string().max(200).optional(),
+});
+export type BriefImage = z.infer<typeof BriefImageSchema>;
 export const TreatmentSequenceSchema = z.object({ title: text.min(1), summary: text, location: text.optional() });
 
 export const TreatmentSchema = z.object({
@@ -119,6 +136,8 @@ export const DigestStateSchema = z.object({
   breakdown: StoredBreakdownSchema.optional(),
   /** Highest level validated by the user (0: nothing yet). */
   validatedLevel: z.number().int().min(0).max(4).default(0),
+  /** Images given with the brief (read by the LLM, then views of the references). */
+  images: z.array(BriefImageSchema).max(20).default([]),
   /** What the last validations created, so a new validation can replace it. */
   applied: z.object({ referenceIds: z.array(z.string()).default([]), sequenceIds: z.array(z.string()).default([]) }).default({ referenceIds: [], sequenceIds: [] }),
 });

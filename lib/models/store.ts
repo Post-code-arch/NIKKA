@@ -15,6 +15,8 @@ interface StoreFile {
   llm: LlmDescriptor[];
   /** Unit prices learned from what Atlas actually billed (model id → USD per unit). */
   observed?: Record<string, { usd: number; at: number }>;
+  /** Models already offered once by an update (a user who removes one keeps it removed). */
+  offered?: string[];
 }
 
 function file() {
@@ -22,9 +24,9 @@ function file() {
   return path.join(path.dirname(db), "models.json");
 }
 
-let cache: { mtime: number; path: string; data: Required<StoreFile>; entries: ModelEntry[] } | null = null;
+let cache: { mtime: number; path: string; data: Required<Omit<StoreFile, "offered">>; entries: ModelEntry[] } | null = null;
 
-export function readStore(): Required<StoreFile> & { entries: ModelEntry[] } {
+export function readStore(): Required<Omit<StoreFile, "offered">> & { entries: ModelEntry[] } {
   const f = file();
   if (!existsSync(f)) return { media: [], llm: [], observed: {}, entries: [] };
   const mtime = statSync(f).mtimeMs;
@@ -74,7 +76,8 @@ export function pricingUnit(modelId: string) {
 function write(data: StoreFile) {
   const f = file();
   mkdirSync(path.dirname(f), { recursive: true });
-  writeFileSync(f, JSON.stringify(data, null, 2));
+  const offered = data.offered ?? (existsSync(f) ? ((JSON.parse(readFileSync(f, "utf8")) as StoreFile).offered ?? []) : []);
+  writeFileSync(f, JSON.stringify({ ...data, offered }, null, 2));
   cache = null;
 }
 
@@ -102,7 +105,14 @@ export function disableModel(id: string) {
 }
 
 /** First run in live mode: the selection proposed to the user (schemas verified). */
+/** Default LLM: ~4× faster than DeepSeek on a brief (no reasoning phase) and it reads images. */
+export const DEFAULT_LLM = "google/gemini-3.5-flash-lite";
+
+/** Enabled once on existing installs when an update brings them. */
+const OFFER_ONCE = [DEFAULT_LLM];
+
 export const RECOMMENDED = [
+  DEFAULT_LLM,
   "deepseek-ai/deepseek-v4-flash",
   // GPT Image 1.5 and FLUX.2 Pro Edit failed upstream at Atlas on 2026-11-26 (not billed).
   "black-forest-labs/flux-3/text-to-image",
@@ -120,11 +130,17 @@ let seeding: Promise<void> | null = null;
  */
 export function ensureRecommended(): Promise<void> {
   const { media, llm } = readStore();
+  const f = file();
+  const offered = existsSync(f) ? ((JSON.parse(readFileSync(f, "utf8")) as StoreFile).offered ?? []) : [];
+  const fresh = !media.length && !llm.length;
   const outdated = media.filter((d) => (d.v ?? 1) < DESCRIPTOR_VERSION).map((d) => d.id);
-  if ((media.length || llm.length) && !outdated.length) return Promise.resolve();
+  const toOffer = fresh ? [] : OFFER_ONCE.filter((id) => !offered.includes(id));
+  if (!fresh && !outdated.length && !toOffer.length) return Promise.resolve();
   seeding ??= (async () => {
-    const ids = media.length || llm.length ? outdated : RECOMMENDED;
+    const ids = fresh ? RECOMMENDED : [...outdated, ...toOffer];
     for (const id of ids) await enableModel(id).catch(() => undefined);
+    const store = readStore();
+    write({ media: store.media, llm: store.llm, observed: store.observed, offered: [...new Set([...offered, ...OFFER_ONCE])] });
   })().finally(() => {
     seeding = null;
   });

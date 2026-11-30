@@ -4,6 +4,7 @@ import { isMockMode } from "@/lib/atlas/config";
 import { resolveLlm } from "@/lib/models/registry";
 import type { Origin } from "@/lib/domain/field";
 import { DigestError, callJson } from "./llm";
+import { attachImages, describeImages, imagesBlock, imagesOf } from "./images";
 import {
   BreakdownSchema,
   ConceptOptionsSchema,
@@ -23,6 +24,8 @@ import {
   type StoredConcept,
   type StoredTreatment,
   type Treatment,
+  BriefImageSchema,
+  type BriefImage,
 } from "./schemas";
 
 /**
@@ -136,11 +139,18 @@ export async function analyzeBrief(projectId: string, briefRaw: string): Promise
   const brief = briefRaw.trim();
   if (!brief) throw new DigestError("Le brief est vide", 400);
   const previous = readState(project);
-  const diagnosis = await callJson("diagnose", DiagnosisSchema, { brief });
+  // The images are read while the brief is diagnosed (two calls at once).
+  const [diagnosis, captions] = await Promise.all([
+    callJson("diagnose", DiagnosisSchema, { brief }),
+    describeImages(previous.images, /\b(le|la|les|des|une|est|pour|avec)\b/i.test(brief) ? "French" : "the language of the brief (English if unsure)"),
+  ]);
+  const images = previous.images.map((im, i) => ({ ...im, subject: captions[i]?.subject, caption: captions[i]?.description }));
   const vars = { level: diagnosis.level, language: diagnosis.language };
-  const ext = await callJson("extract", ExtractionSchema, { brief }, vars);
+  const withImages = (s: DigestState) => [brief, imagesBlock(s)].filter(Boolean).join("\n\n");
+  const draft = DigestStateSchema.parse({ applied: previous.applied, images });
+  const ext = await callJson("extract", ExtractionSchema, { brief: withImages(draft) }, vars);
 
-  const state: DigestState = DigestStateSchema.parse({ applied: previous.applied });
+  const state: DigestState = DigestStateSchema.parse({ applied: previous.applied, images });
   state.diagnosis = diagnosis;
   state.idea = { value: ext.idea || brief.slice(0, 300), origin: "extracted" };
   if (ext.concept && !isEmptyConcept(ext.concept)) state.concept = stampConcept(ext.concept, "extracted");
@@ -161,8 +171,9 @@ export async function analyzeBrief(projectId: string, briefRaw: string): Promise
 export async function proposeLevel(projectId: string, level: Level): Promise<DigestView> {
   const project = loadProject(projectId);
   const state = readState(project);
-  const brief = project.briefRaw.trim();
-  if (!brief || !state.idea) throw new DigestError("Analyse d'abord un brief", 400);
+  const briefRaw = project.briefRaw.trim();
+  if (!briefRaw || !state.idea) throw new DigestError("Analyse d'abord un brief", 400);
+  const brief = [briefRaw, imagesBlock(state)].filter(Boolean).join("\n\n");
   const vars = { language: state.diagnosis?.language ?? "fr" };
   const ctx = context(state);
 
@@ -186,6 +197,31 @@ export async function proposeLevel(projectId: string, level: Level): Promise<Dig
   }
   // A new proposal is not validated, nor anything below it.
   state.validatedLevel = Math.min(state.validatedLevel, level - 1);
+  save(projectId, state);
+  return getDigest(projectId);
+}
+
+/** The images given with the brief (added, removed or reordered by the user). */
+export function setBriefImages(projectId: string, input: { assetId: string; name?: string }[]): DigestView {
+  const project = loadProject(projectId);
+  const state = readState(project);
+  const known = new Map(state.images.map((im) => [im.assetId, im]));
+  const assets = getDb().select().from(schema.assets).where(inArray(schema.assets.id, input.map((i) => i.assetId).concat("-"))).all();
+  state.images = input
+    .filter((i) => assets.some((a) => a.id === i.assetId && a.kind === "image"))
+    .map((i) => BriefImageSchema.parse({ ...known.get(i.assetId), assetId: i.assetId, name: i.name ?? known.get(i.assetId)?.name }));
+  save(projectId, state);
+  return getDigest(projectId);
+}
+
+/** The user links an image to an entity ("" = to none); it overrides the LLM's link. */
+export function assignBriefImage(projectId: string, assetId: string, entity: string | null): DigestView {
+  const project = loadProject(projectId);
+  const state = readState(project);
+  const im = state.images.find((x: BriefImage) => x.assetId === assetId);
+  if (!im) throw new DigestError("Image introuvable dans le brief", 404);
+  if (entity === null) delete im.entity;
+  else im.entity = entity;
   save(projectId, state);
   return getDigest(projectId);
 }
@@ -266,9 +302,15 @@ function applyTreatment(projectId: string, state: DigestState) {
   const existing = projectRefs(projectId);
   const created: string[] = [];
   for (const e of state.treatment?.entities ?? []) {
-    if (existing.some((r) => same(r.name, e.name))) continue;
+    const found = existing.find((r) => same(r.name, e.name));
+    if (found) {
+      // Never rewritten (rule 7); only images it does not have yet are added.
+      attachImages(found.id, found.tag, imagesOf(state, e));
+      continue;
+    }
     const ref = db.insert(schema.references).values({ projectId, scope: "bible", tag: e.tag, name: e.name, descriptor: e.descriptor }).returning().get();
     db.insert(schema.referenceVariants).values({ referenceId: ref.id, name: "Principale" }).run();
+    attachImages(ref.id, e.tag, imagesOf(state, e));
     existing.push(ref);
     created.push(ref.id);
   }

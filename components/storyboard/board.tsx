@@ -126,7 +126,7 @@ function SequenceHeader({
         <Plus /> Plan
       </Pill>
       <span className="mx-1 h-4 w-px bg-border" />
-      {(["sketch", "keyframe", "video"] as const).map((stage) => (
+      {(["keyframe", "video"] as const).map((stage) => (
         <Pill
           key={stage}
           className="h-7 text-[11px]"
@@ -295,6 +295,25 @@ export function Board() {
             </Pill>
           </Island>
           <Island className="gap-1 px-2">
+            <span className="px-1 text-[11px] text-muted-foreground">Format</span>
+            <select
+              aria-label="Format des générations du storyboard"
+              title="Format des images et vidéos du storyboard (envoyé aux modèles qui le proposent)"
+              value={project.settings.aspectRatio ?? ""}
+              onChange={(e) =>
+                void api(`/api/projects/${project.id}`, { method: "PATCH", body: { settings: { aspectRatio: e.target.value || null } } }).then(() => refresh())
+              }
+              className="h-7 rounded-md bg-transparent px-1 font-mono text-[11px] outline-none"
+            >
+              <option value="">défaut du modèle</option>
+              {["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"].map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </Island>
+          <Island className="gap-1 px-2">
             <span className="px-1 text-[11px] text-muted-foreground">Filtrer</span>
             <select
               aria-label="Filtrer par statut"
@@ -427,7 +446,7 @@ export function Board() {
             <span className="px-2 text-xs">
               {picked.length} plan{picked.length > 1 ? "s" : ""} sélectionné{picked.length > 1 ? "s" : ""}
             </span>
-            {(["sketch", "keyframe", "video"] as const).map((stage) => (
+            {(["keyframe", "video"] as const).map((stage) => (
               <Pill key={stage} onClick={() => setBatch({ shotIds: picked, stage, title: "sélection" })}>
                 {STAGE_ICON[stage]} {STAGE_LABEL[stage]}
               </Pill>

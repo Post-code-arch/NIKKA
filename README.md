@@ -15,7 +15,7 @@ Prérequis : Node ≥ 20, `ffmpeg` dans le PATH (extraction de frames, médias f
 
 ### Lanceur (macOS)
 
-Double-clique sur **`NIKKA.command`** à la racine du dossier. Il récupère la dernière version, installe les dépendances si besoin, démarre l'app en mode mock et l'ouvre dans le navigateur. Ferme la fenêtre Terminal pour arrêter NIKKA.
+Double-clique sur **`NIKKA.command`** à la racine du dossier. Il récupère la dernière version, installe les dépendances si besoin, prépare la version de production à chaque mise à jour (environ une minute, une seule fois : ensuite les pages s'ouvrent instantanément), démarre l'app et l'ouvre dans le navigateur. Ferme la fenêtre Terminal pour arrêter NIKKA.
 
 Le mode mock est activé par défaut. Pour passer en réel (générations facturées), mets `NIKKA_MOCK_ATLAS=0` dans `.env.local`.
 
@@ -75,6 +75,10 @@ Le **Storyboard** reste la voie rigide (Image clé, Animer, fiche du plan). Le *
 ### Brief digester (phase 5)
 
 Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet) puis **Analyser le brief**.
+
+- **Images du brief** : glisse tes photos (produit, modèle, logo, ambiance). À l'analyse, le LLM les lit, les rattache aux références (modifiable sous chaque vignette) et écrit les descripteurs d'après elles ; en validant, elles deviennent les vues de la bible.
+- **Valider et passer au storyboard** (barre du haut) : valide tous les niveaux, crée la bible et les plans, ouvre le storyboard.
+- LLM par défaut : **Gemini 3.5 Flash Lite** (≈ 4× plus rapide que DeepSeek sur un brief, lit les images). Un brief complet avec images s'analyse en ~20 s.
 - **Jauge de maturité** : idée → concept → traitement → découpage, avec ce qui manque à chaque niveau.
 - Ce que le brief contient est **extrait** tel quel (badge gris) ; le premier niveau manquant est **proposé** (ambre). Depuis une simple idée : 2 à 3 pistes de concept, tu en choisis une.
 - Chaque champ s'édite sur place (il passe en **validé**, vert). **Valider ce niveau**, **Régénérer**, **Descendre au niveau suivant**.
@@ -88,7 +92,9 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 - **Planche** (grille par séquence) ou **Timeline** (chaque plan à sa durée réelle, règle en secondes).
 - Carte de plan : prise retenue (la vidéo se lit au survol), numéro, durée, pictos échelle et mouvement, **flèche du mouvement dessinée sur l'image**, statut, badge « proposé / extrait » tant que le plan n'est pas validé, dialogue et son dépliables, coût estimé et réel, carrousel des prises (clic = prise retenue).
 - **Glisser la poignée** pour réordonner, y compris vers une autre séquence. **+** entre deux cartes insère un plan ; les ciseaux **coupent un plan en deux** (durée partagée) ; la corbeille le supprime.
-- **Remplissage par étapes** sur chaque séquence : **Crayonné** (modèle esquisse, style imposé, pour juger le découpage à faible coût), **Images clés**, **Animation** (seulement les plans qui ont une image clé ; un crayonné ne s'anime pas). Toujours une modale avec le coût total estimé à confirmer.
+- **Remplissage par étapes** sur chaque séquence : **Images clés**, puis **Animation** (seulement les plans qui ont une image clé). Toujours une modale avec le coût total estimé à confirmer.
+- **Format** (barre du haut du storyboard) : 9:16, 16:9, 1:1… envoyé avec chaque génération du storyboard aux modèles qui le proposent.
+- **Budget du projet** (`settings.budgetUsd`) : toute génération qui le dépasserait est refusée avant envoi, lot entier compris.
 - **Sélection multiple** : case à cocher ou ⌘/Maj-clic, puis la barre du bas lance l'étape choisie sur la sélection.
 - **Filtres** par statut, personnage, lieu (le glisser-déposer est désactivé pendant un filtre).
 - **Animatique** d'une séquence : enchaîne les prises retenues aux durées des plans (vidéo, ou image fixe avec zoom lent, ou texte de l'action si pas d'image). Espace = pause, Échap = fermer.
@@ -111,7 +117,7 @@ Pratique pour sauvegarder un projet, le passer d'un Mac à un autre, ou récupé
 - `lib/prompt` — assemblage du prompt d'un plan (`build.ts`) et aperçu par étape (`shot.ts`).
 - `lib/graph` — les 6 nodes et leurs ports (`types.ts`), moteur serveur du canvas du projet (`run.ts`) : résultats (`node_runs`) et envoi optionnel à un plan.
 - `lib/digester` — digester du brief : schémas Zod, prompts en fichiers séparés, appel LLM avec une nouvelle tentative, mock par règles, création des références et des plans.
-- `lib/storyboard` — déplacement, insertion et découpe des plans ; génération par lots (crayonné, images clés, animation) avec coût total confirmé.
+- `lib/storyboard` — déplacement, insertion et découpe des plans ; génération par lots (images clés, animation) avec coût total confirmé.
 - `lib/refs` — sélection automatique des vues selon l'échelle du plan (`select.ts`, testé), assistant de pack (`pack.ts`), libellés des vues.
 - `app/api` — routes CRUD projets / séquences / plans / références, génération, `/api/jobs`, `/api/assets/:id`.
 - `storage/assets`, `data` — médias et base locale (non versionnés).

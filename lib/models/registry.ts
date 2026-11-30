@@ -1,6 +1,6 @@
 import { isMockMode } from "@/lib/atlas/config";
 import { MOCK_LLMS, MOCK_MODELS } from "./mock";
-import { readStore } from "./store";
+import { DEFAULT_LLM, readStore } from "./store";
 import type { LlmDescriptor } from "./catalog-adapter";
 import type { ModelEntry, ModelKind } from "./types";
 
@@ -27,7 +27,12 @@ export function availableLlms(): LlmDescriptor[] {
 /** The LLM to use: the one asked for if enabled, else NIKKA_LLM_MODEL, else the first enabled. */
 export function resolveLlm(preferred?: string): LlmDescriptor | undefined {
   const list = availableLlms();
-  return list.find((m) => m.id === preferred) ?? list.find((m) => m.id === process.env.NIKKA_LLM_MODEL) ?? list[0];
+  return (
+    list.find((m) => m.id === preferred) ??
+    list.find((m) => m.id === process.env.NIKKA_LLM_MODEL) ??
+    list.find((m) => m.id === DEFAULT_LLM) ??
+    list[0]
+  );
 }
 
 /** Client-safe description (no adapter function). */

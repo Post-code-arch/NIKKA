@@ -88,8 +88,23 @@ else
 fi
 echo "• Démarrage (mode mock : $([ "$MOCK" = 1 ] && echo "oui, rien n'est facturé" || echo "NON, les générations sont facturées"))…"
 
+# Production build: pages open instantly (dev mode compiled each page on first
+# visit). Rebuilt only when the code changed since the last build.
+BUILD_STAMP=".next/.nikka-build"
+CODE_REV="$(git rev-parse HEAD 2>/dev/null || echo none)"
+MODE=start
+if [ ! -f .next/BUILD_ID ] || [ "$(cat "$BUILD_STAMP" 2>/dev/null)" != "$CODE_REV" ]; then
+  echo "• Préparation de la nouvelle version (environ une minute, une seule fois par mise à jour)…"
+  if node node_modules/next/dist/bin/next build > "${TMPDIR:-/tmp}/nikka-build.log" 2>&1; then
+    echo "$CODE_REV" > "$BUILD_STAMP"
+  else
+    echo "! La préparation a échoué (détails : ${TMPDIR:-/tmp}/nikka-build.log) : démarrage en mode développement, plus lent."
+    MODE=dev
+  fi
+fi
+
 LOG="$(mktemp "${TMPDIR:-/tmp}/nikka.XXXXXX")"
-node node_modules/next/dist/bin/next dev -p "$PORT" 2>&1 | tee "$LOG" &
+node node_modules/next/dist/bin/next "$MODE" -p "$PORT" 2>&1 | tee "$LOG" &
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null' EXIT INT TERM HUP
 

@@ -179,7 +179,9 @@ function prose(brief: string) {
   return seqs.some((s) => s.shots.length) ? intro.filter((l) => !seqs.some((s) => s.shots.some((sh) => sh.text.includes(l.trim())))).join(" ") : brief;
 }
 
-function extract(brief: string, level: number) {
+function extract(fullBrief: string, level: number) {
+  // The images block (added after the brief) is not part of the brief's text.
+  const brief = fullBrief.split("IMAGES GIVEN WITH THE BRIEF")[0].trim();
   const free = prose(brief);
   const all = sentences(free);
   const seqs = parseStructure(brief);
@@ -194,6 +196,13 @@ function extract(brief: string, level: number) {
       descriptor: (pick(all, new RegExp(`\\b${name}\\b`)) || shotTexts.find((t) => t.includes(name)) || "").replace(/\(\s*\d+(?:[.,]\d+)?\s*s\w*\s*\)/gi, "").trim(),
     })),
     ...where.map((name) => ({ name, tag: "location" as const, descriptor: "" })),
+    // Images given with the brief ("[1] sweatshirt.png — …"): one object each, named after the file.
+    ...[...fullBrief.matchAll(/^\[(\d+)\]\s+([^\s—]+?)(?:\.\w+)?\s+—/gm)].map((m) => ({
+      name: m[2].replace(/[-_]+/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
+      tag: "object" as const,
+      descriptor: "",
+      images: [Number(m[1])],
+    })),
   ];
   const entityNames = entities.map((e) => e.name);
   const format = free.match(/\b(\d+\s*(?:s|sec|secondes|min|minutes)\b|spot|clip|court[- ]m[ée]trage|publicit[ée]|teaser|s[ée]rie|documentaire|short film|commercial)/i)?.[0] ?? "";

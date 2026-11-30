@@ -17,12 +17,14 @@ export const PATCH = handle(async (req: Request, { params }: Ctx) => {
   const current = db.select().from(schema.projects).where(eq(schema.projects.id, id)).get();
   if (!current) return notFound("Projet");
   const input = await parseBody(req, ProjectUpdate);
-  const { budgetUsd, ...restSettings } = input.settings ?? {};
+  const { budgetUsd, aspectRatio, ...restSettings } = input.settings ?? {};
   const settings = input.settings
     ? {
         ...current.settings,
         ...Object.fromEntries(Object.entries(restSettings).filter(([, v]) => v !== undefined)),
         ...(budgetUsd === null ? { budgetUsd: undefined } : budgetUsd !== undefined ? { budgetUsd } : {}),
+        // null = back to each model's default format
+        ...(aspectRatio === null ? { aspectRatio: undefined } : aspectRatio !== undefined ? { aspectRatio } : {}),
       }
     : current.settings;
   const updated = db
