@@ -95,7 +95,7 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 - Carte de plan : prise retenue (la vidéo se lit au survol), numéro, durée, pictos échelle et mouvement, **flèche du mouvement dessinée sur l'image**, statut, badge « proposé / extrait » tant que le plan n'est pas validé, dialogue et son dépliables, coût estimé et réel, carrousel des prises (clic = prise retenue).
 - **Glisser la poignée** pour réordonner, y compris vers une autre séquence. **+** entre deux cartes insère un plan ; les ciseaux **coupent un plan en deux** (durée partagée) ; la corbeille le supprime.
 - **Remplissage par étapes** sur chaque séquence : **Images clés**, puis **Animation** (seulement les plans qui ont une image clé). Toujours une modale avec le coût total estimé à confirmer.
-- **Format** (barre du haut du storyboard) : 9:16, 16:9, 1:1… envoyé avec chaque génération du storyboard aux modèles qui le proposent.
+- **Production** (en haut du storyboard, et dans le brief dès que le découpage existe) : modèle d'image clé et modèle vidéo (tous les modèles activés + recherche dans le catalogue Atlas), définition des images (1K/2K/4K) et des vidéos (480p/720p/1080p), format (9:16, 16:9…), et l'estimation du storyboard entier (une image clé + une animation par plan). Ces réglages partent avec chaque génération du storyboard, aux modèles qui les proposent.
 - **Budget du projet** (`settings.budgetUsd`) : toute génération qui le dépasserait est refusée avant envoi, lot entier compris.
 - **Sélection multiple** : case à cocher ou ⌘/Maj-clic, puis la barre du bas lance l'étape choisie sur la sélection.
 - **Filtres** par statut, personnage, lieu (le glisser-déposer est désactivé pendant un filtre).

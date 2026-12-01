@@ -14,6 +14,8 @@ export const ProjectUpdate = z.object({
       budgetUsd: z.number().nonnegative().nullable().optional(),
       confirmThresholdUsd: z.number().nonnegative().optional(),
       aspectRatio: z.enum(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]).nullable().optional(),
+      keyframeDefinition: z.string().max(40).nullable().optional(),
+      videoDefinition: z.string().max(40).nullable().optional(),
     })
     .optional(),
 });

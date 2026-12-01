@@ -23,6 +23,7 @@ import type { ProjectTree } from "@/lib/projects/queries";
 import { TAG_COLOR_VAR, VIEW_LABEL } from "@/lib/refs/views";
 import { api } from "@/lib/store/api";
 import { defaultModels, useModels } from "@/lib/store/models";
+import { ModelPicker } from "@/components/canvas/model-picker";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useUiStore } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
@@ -91,7 +92,7 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
     .find((x) => x.sh.id === selectedShotId);
   const shot = located?.sh;
   const camera: CameraAttrs = shot?.camera?.value ?? DEFAULT_CAMERA;
-  const { keyframeChoices, videoChoices, keyframe, video } = defaultModels(modelsData?.models, project.settings);
+  const { keyframe, video } = defaultModels(modelsData?.models, project.settings);
   const videoModel = modelsData?.models.find((m) => m.id === video);
 
   const previewKey = shot ? JSON.stringify([shot.id, shot.camera, shot.refIds, shot.description.value, keyframe, video, project.references.map((r) => r.descriptor + r.variants.map((v) => v.views.length).join())]) : "";
@@ -267,29 +268,9 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
         <Section title="Modèles">
           <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 text-[11px]">
             <span className="text-muted-foreground">Image clé</span>
-            <select
-              value={keyframe ?? ""}
-              onChange={(e) => void setDefaultModel("keyframe", e.target.value)}
-              className="h-7 min-w-0 rounded-md bg-surface-2 px-1.5 outline-none"
-            >
-              {keyframeChoices.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
+            <ModelPicker kinds={["t2i", "i2i"]} value={keyframe ?? undefined} onChange={(id) => void setDefaultModel("keyframe", id)} />
             <span className="text-muted-foreground">Vidéo</span>
-            <select
-              value={video ?? ""}
-              onChange={(e) => void setDefaultModel("video", e.target.value)}
-              className="h-7 min-w-0 rounded-md bg-surface-2 px-1.5 outline-none"
-            >
-              {videoChoices.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
+            <ModelPicker kinds={["i2v"]} value={video ?? undefined} onChange={(id) => void setDefaultModel("video", id)} />
           </div>
         </Section>
 

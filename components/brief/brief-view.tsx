@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { BriefImages, entityOfImage } from "./brief-images";
 import { LlmPicker } from "./llm-picker";
+import { ProductionPanel } from "@/components/production/production-panel";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { ANGLE_LABEL, MOVEMENT_LABEL, SCALE_LABEL } from "@/lib/camera/labels";
@@ -113,6 +114,7 @@ export function BriefView() {
 
 function Digester({ projectId }: { projectId: string }) {
   const refresh = useProjectStore((s) => s.refresh);
+  const project = useProjectStore((s) => s.project);
   const [view, setView] = useState<DigestView | null>(null);
   const [brief, setBrief] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -280,6 +282,17 @@ function Digester({ projectId }: { projectId: string }) {
       <div className="min-w-0 flex-1 space-y-3 overflow-y-auto pr-1">
         {state.diagnosis && (
           <NextStep
+            production={
+              state.breakdown && project ? (
+                <ProductionPanel
+                  projectId={projectId}
+                  settings={project.settings}
+                  shots={state.breakdown.sequences.flatMap((s) => s.shots)}
+                  onSaved={refresh}
+                  className="w-full border-t pt-3"
+                />
+              ) : null
+            }
             state={state}
             busy={busy}
             elapsed={elapsed}
@@ -328,6 +341,7 @@ function Digester({ projectId }: { projectId: string }) {
  * storyboard, or propose the breakdown when it is missing.
  */
 function NextStep({
+  production,
   state,
   busy,
   elapsed,
@@ -335,6 +349,7 @@ function NextStep({
   onPropose,
   onOpen,
 }: {
+  production: React.ReactNode;
   state: DigestState;
   busy: string | null;
   elapsed: number;
@@ -379,6 +394,7 @@ function NextStep({
           {busy === "propose-4" ? <><Loader2 className="animate-spin" /> Découpage… {elapsed} s</> : <><Sparkles /> Proposer le découpage</>}
         </Button>
       )}
+      {production}
     </div>
   );
 }

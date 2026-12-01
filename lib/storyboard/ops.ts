@@ -4,6 +4,7 @@ import type { Shot, Take } from "@/db/schema";
 import { projectBudgetRefusal } from "@/lib/atlas/budget";
 import { DEFAULT_CAMERA } from "@/lib/camera/types";
 import { DEFAULT_CONFIRM_THRESHOLD_USD, estimateCostUsd, round } from "@/lib/cost/estimate";
+import { stageOption } from "@/lib/cost/production";
 import { userField } from "@/lib/domain/field";
 import { GenerationError, createTake } from "@/lib/generation/service";
 import { availableModels, getModel } from "@/lib/models/registry";
@@ -189,7 +190,7 @@ export function planBatch(shotIds: string[], stage: BatchStage): BatchPlan {
         prompt: stage === "sketch" ? `${base} ${SKETCH_STYLE}.` : base,
         parentTakeId,
         durationSec: stage === "video" ? shot.durationSec : undefined,
-        costEstimatedUsd: estimateCostUsd(model, { seconds: shot.durationSec }),
+        costEstimatedUsd: estimateCostUsd(model, { seconds: shot.durationSec, option: stageOption(model, project.settings, stage) }),
       },
     ];
   });

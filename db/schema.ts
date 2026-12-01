@@ -23,6 +23,9 @@ export type ProjectSettings = {
   confirmThresholdUsd?: number;
   /** Output format of the storyboard's generations ("9:16"…); only sent to models that take it. */
   aspectRatio?: string;
+  /** Definition asked for keyframes ("2K"…) and videos ("720p"…), where the model offers it. */
+  keyframeDefinition?: string;
+  videoDefinition?: string;
 };
 
 export const projects = sqliteTable("projects", {

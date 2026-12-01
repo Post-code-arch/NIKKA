@@ -24,6 +24,7 @@ import type { ProjectTree, SequenceTree, ShotWithTakes } from "@/lib/projects/qu
 import type { BatchStage } from "@/lib/storyboard/ops";
 import { api, assetUrl } from "@/lib/store/api";
 import { defaultModels, useModels } from "@/lib/store/models";
+import { ProductionPanel } from "@/components/production/production-panel";
 import { inFlightCount, useProjectStore } from "@/lib/store/project-store";
 import { useUiStore, type StoryboardFilters } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
@@ -294,24 +295,14 @@ export function Board() {
               <Rows3 /> Timeline
             </Pill>
           </Island>
-          <Island className="gap-1 px-2">
-            <span className="px-1 text-[11px] text-muted-foreground">Format</span>
-            <select
-              aria-label="Format des générations du storyboard"
-              title="Format des images et vidéos du storyboard (envoyé aux modèles qui le proposent)"
-              value={project.settings.aspectRatio ?? ""}
-              onChange={(e) =>
-                void api(`/api/projects/${project.id}`, { method: "PATCH", body: { settings: { aspectRatio: e.target.value || null } } }).then(() => refresh())
-              }
-              className="h-7 rounded-md bg-transparent px-1 font-mono text-[11px] outline-none"
-            >
-              <option value="">défaut du modèle</option>
-              {["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"].map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+          <Island className="order-first w-full basis-full px-3 py-1.5">
+            <ProductionPanel
+              projectId={project.id}
+              settings={project.settings}
+              shots={project.sequences.flatMap((sq) => sq.shots)}
+              onSaved={refresh}
+              className="w-full"
+            />
           </Island>
           <Island className="gap-1 px-2">
             <span className="px-1 text-[11px] text-muted-foreground">Filtrer</span>

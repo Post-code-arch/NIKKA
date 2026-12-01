@@ -5,6 +5,7 @@ import type { Take, TakeStage } from "@/db/schema";
 import { generateImage, generateVideo, uploadMedia } from "@/lib/atlas";
 import { projectBudgetRefusal } from "@/lib/atlas/budget";
 import { DEFAULT_CONFIRM_THRESHOLD_USD, estimateCostUsd } from "@/lib/cost/estimate";
+import { stageOption, stagePick } from "@/lib/cost/production";
 import { ensurePoller } from "@/lib/jobs/poller";
 import { getModel } from "@/lib/models/registry";
 import { shotPromptPreview } from "@/lib/prompt/shot";
@@ -62,12 +63,13 @@ function loadShotContext(shotId: string) {
   return { shot, project };
 }
 
-export function estimateTake(input: Pick<CreateTakeInput, "shotId" | "modelId" | "durationSec">): EstimateResult {
+export function estimateTake(input: Pick<CreateTakeInput, "shotId" | "modelId" | "durationSec"> & { stage?: TakeStage }): EstimateResult {
   const model = getModel(input.modelId);
   if (!model) throw new GenerationError(`Modèle inconnu : ${input.modelId}`, 400);
   const { shot, project } = loadShotContext(input.shotId);
   const seconds = input.durationSec ?? shot.durationSec;
-  const cost = estimateCostUsd(model, { seconds });
+  const stage = input.stage ?? (model.endpoint === "generateVideo" ? "video" : "keyframe");
+  const cost = estimateCostUsd(model, { seconds, option: stageOption(model, project?.settings, stage) });
   const t = threshold(project?.settings);
   return { modelId: model.id, costEstimatedUsd: cost, thresholdUsd: t, needsConfirmation: cost > t };
 }
@@ -96,8 +98,8 @@ export async function createTake(input: CreateTakeInput): Promise<Take> {
     negativePrompt: input.negativePrompt,
     seed: model.supportsSeed ? input.seed : undefined,
     durationSec: input.durationSec,
-    // The project's format (9:16 for a reel…), sent only where the model takes it.
-    aspectRatio: project?.settings.aspectRatio,
+    // The project's format and definition (9:16, 2K, 720p…), sent only where the model takes them.
+    ...stagePick(project?.settings, input.stage === "video" ? "video" : input.stage === "keyframe" ? "keyframe" : "sketch"),
   };
 
   if (model.kind === "i2i") {
