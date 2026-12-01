@@ -15,6 +15,8 @@ Prérequis : Node ≥ 20, `ffmpeg` dans le PATH (extraction de frames, médias f
 
 ### Lanceur (macOS)
 
+**Application Mac (recommandé)** : `NIKKA-mac.zip` contient **NIKKA.app**. Glisse-la dans Applications ; premier lancement par clic droit → Ouvrir (app non signée). Elle installe NIKKA dans `~/NIKKA`, demande le mode (test gratuit, ou réel avec la clé Atlas), prépare la version de production et ouvre le navigateur, sans fenêtre Terminal. La rouvrir quand NIKKA tourne propose « Ouvrir » ou « Arrêter NIKKA » ; une mise à jour redémarre NIKKA toute seule. Journal : `~/Library/Logs/NIKKA.log`. Reconstruire l'app : `install/macos/build-app.sh` (→ `dist/`).
+
 Double-clique sur **`NIKKA.command`** à la racine du dossier. Il récupère la dernière version, installe les dépendances si besoin, prépare la version de production à chaque mise à jour (environ une minute, une seule fois : ensuite les pages s'ouvrent instantanément), démarre l'app et l'ouvre dans le navigateur. Ferme la fenêtre Terminal pour arrêter NIKKA.
 
 Le mode mock est activé par défaut. Pour passer en réel (générations facturées), mets `NIKKA_MOCK_ATLAS=0` dans `.env.local`.
