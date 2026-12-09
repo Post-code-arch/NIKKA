@@ -16,6 +16,8 @@ export const KIND_LABEL: Record<ModelKind, string> = {
   i2v: "image → vidéo",
   v2v: "vidéo → vidéo",
   r2v: "références → vidéo",
+  cutout: "détourage",
+  layers: "décomposition en calques",
   llm: "LLM",
 };
 

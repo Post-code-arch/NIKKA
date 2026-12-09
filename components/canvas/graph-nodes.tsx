@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import type { NodeProps } from "@xyflow/react";
-import { AlertTriangle, ArrowRightToLine, Check, Film, ImagePlus, Loader2, Lock, LockOpen, Minus, Plus, Sparkles, Wand2, X } from "lucide-react";
+import { AlertTriangle, ArrowRightToLine, Check, Film, ImagePlus, Layers, Loader2, Lock, LockOpen, Minus, Plus, Sparkles, SquareStack, Wand2, X } from "lucide-react";
 import { NodeCard, NodeChip, NodeField, NodePanel, NodeValue } from "@/components/nodes/node-card";
 import { Port } from "@/components/nodes/port";
 import { Thumb } from "@/components/bible/view-thumb";
@@ -37,7 +37,15 @@ export interface GraphContextValue {
   wired: (nodeId: string, handle: string) => boolean;
   sourceSeconds: (nodeId: string) => number | undefined;
   llm: { mock: boolean; estimatedUsdPerCall: number };
+  /** Composition: opens the layer editor; flattens the saved composition into a new result. */
+  openCompose: (nodeId: string) => void;
+  renderCompose: (nodeId: string) => Promise<void>;
 }
+
+/** Checkerboard behind transparent images. */
+export const CHECKER: React.CSSProperties = {
+  background: "repeating-conic-gradient(#3a3a3a 0% 25%, #262626 0% 50%) 50% / 12px 12px",
+};
 
 export const GraphContext = createContext<GraphContextValue | null>(null);
 function useGraph() {
@@ -366,7 +374,7 @@ function GeneratorNode({ data, id, type, selected }: Props) {
   const spec = NODE_SPECS[type];
   const kind = spec.model!;
   const kinds = [kind, ...(spec.altModels ?? [])];
-  const video = kind !== "t2i";
+  const video = kind === "t2v" || kind === "i2v" || kind === "v2v" || kind === "r2v";
   const hasRefs = wired(id, "refs");
   const choices = models.filter((m) => kinds.includes(m.kind as typeof kind));
   // Same default as the server: an edit model when references are wired.
@@ -399,6 +407,9 @@ function GeneratorNode({ data, id, type, selected }: Props) {
   const done = mine.filter((r) => r.status === "completed" && r.assetId);
   const shown = done.find((r) => r.id === data.selectedRunId) ?? done[0];
   const color = video ? "var(--port-video)" : "var(--port-image)";
+  const transparent = type === "removeBackground" || type === "decompose";
+  const layers = type === "decompose" ? (shown?.meta?.layers ?? []) : [];
+  const layerIndex = data.layerIndex ?? (layers.length > 1 ? 1 : 0);
   return (
     <NodeCard
       title={NODE_SPECS[type].label}
@@ -488,6 +499,22 @@ function GeneratorNode({ data, id, type, selected }: Props) {
             </select>
           </NodeField>
         )}
+        {type === "decompose" && (
+          <NodeField label="Calques max">
+            <select
+              value={data.layerCount ?? 8}
+              onChange={(e) => updateData(id, { layerCount: Number(e.target.value) })}
+              className="nodrag h-7 rounded-md bg-surface px-1.5 font-mono text-[11px] outline-none"
+              title="Nombre maximum d'images rendues (le fond + les calques). Plus il est grand, plus le découpage est fin."
+            >
+              {[4, 6, 8, 12, 16, 24, 30].filter((n) => n <= (model?.maxLayers ?? 30)).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </NodeField>
+        )}
         {model?.supportsSeed && (
           <NodeField label="Seed">
             <div className="nodrag flex items-center gap-1">
@@ -546,9 +573,34 @@ function GeneratorNode({ data, id, type, selected }: Props) {
       {mine.length > 0 && (
         <div className="mt-1.5 rounded-[10px] bg-surface-2 p-1.5">
           {shown?.assetId ? (
-            <Media assetId={shown.assetId} kind={shown.kind} className="aspect-video w-full rounded-md" />
+            <div className="rounded-md" style={transparent ? CHECKER : undefined}>
+              <Media assetId={shown.assetId} kind={shown.kind} className={cn("aspect-video w-full rounded-md", transparent && "object-contain")} />
+            </div>
           ) : (
             <Thumb status={mine[0].status} className="aspect-video w-full" />
+          )}
+          {layers.length > 0 && (
+            <div className="mt-1.5">
+              <div className="mb-1 text-[10px] text-muted-foreground">
+                {layers.length - 1} calque{layers.length > 2 ? "s" : ""} · sortie « calque choisi » :{" "}
+                <span className="text-foreground">{layers[layerIndex]?.name ?? (layerIndex === 0 ? "fond" : `calque ${layerIndex}`)}</span>
+              </div>
+              <div className="nodrag nowheel flex gap-1 overflow-x-auto pb-0.5">
+                {layers.map((l, i) => (
+                  <button
+                    key={l.assetId}
+                    type="button"
+                    title={`${l.name ?? (i === 0 ? "fond" : `calque ${i}`)}${l.description ? ` — ${l.description}` : ""}`}
+                    onClick={() => updateData(id, { layerIndex: i })}
+                    className={cn("shrink-0 rounded-md border-2", i === layerIndex ? "border-port-layers" : "border-transparent")}
+                    style={CHECKER}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={assetUrl(l.assetId)} alt="" className="h-9 w-9 rounded object-contain" />
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
           <div className="nodrag nowheel mt-1.5 flex gap-1 overflow-x-auto pb-0.5">
             {mine.map((r, i) => (
@@ -579,6 +631,86 @@ export const TextToVideoNode = (p: Props) => <GeneratorNode {...p} type="textToV
 export const ImageToVideoNode = (p: Props) => <GeneratorNode {...p} type="imageToVideo" />;
 export const VideoToVideoNode = (p: Props) => <GeneratorNode {...p} type="videoToVideo" />;
 export const ReferenceToVideoNode = (p: Props) => <GeneratorNode {...p} type="referenceToVideo" />;
+export const RemoveBackgroundNode = (p: Props) => <GeneratorNode {...p} type="removeBackground" />;
+export const DecomposeNode = (p: Props) => <GeneratorNode {...p} type="decompose" />;
+
+// --- Composition ------------------------------------------------------------------------
+
+/** Stacks images as layers; the editor places them, "Rendre" flattens them (local, free). */
+export function ComposeNode({ data, id, selected }: Props) {
+  const { runs, updateData, wired, openCompose, renderCompose } = useGraph();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const mine = runs.filter((r) => r.nodeId === id && r.status === "completed" && r.assetId);
+  const shown = mine.find((r) => r.id === data.selectedRunId) ?? mine[0];
+  const hasInput = wired(id, "layers") || wired(id, "images");
+  const cfg = data.compose;
+  const render = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await renderCompose(id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <NodeCard
+      title="Composition"
+      width={280}
+      glow={selected ? "var(--port-layers)" : undefined}
+      action={
+        <NodeChip className="nodrag" onClick={() => void render()} disabled={!hasInput || busy} title="Aplatir les calques en une image (local, gratuit)">
+          {busy ? <Loader2 className="animate-spin" /> : <SquareStack />} Rendre
+        </NodeChip>
+      }
+    >
+      <NodePanel>
+        <Ports type="compose" />
+        {!hasInput ? (
+          <p className="text-[10px] text-muted-foreground">
+            Branche des images sur « images » (la première sert de fond) et/ou la sortie « calques » d&apos;un node Décomposer.
+          </p>
+        ) : (
+          <Pill className="nodrag h-8 w-full justify-center text-[11px]" onClick={() => openCompose(id)}>
+            <Layers /> Éditer les calques
+          </Pill>
+        )}
+        <div className="mt-1.5 text-[10px] text-muted-foreground">
+          {cfg ? `${cfg.width} × ${cfg.height} px` : "Cadre : celui du fond"}
+          {" · "}
+          {mine.length ? `${mine.length} rendu${mine.length > 1 ? "s" : ""}` : "pas encore rendu"} · gratuit
+        </div>
+        {error && <p className="mt-1 text-[10px] text-destructive">{error}</p>}
+      </NodePanel>
+      {shown?.assetId && (
+        <div className="mt-1.5 rounded-[10px] bg-surface-2 p-1.5">
+          <div className="rounded-md" style={CHECKER}>
+            <Media assetId={shown.assetId} kind="image" className="aspect-video w-full rounded-md object-contain" />
+          </div>
+          {mine.length > 1 && (
+            <div className="nodrag nowheel mt-1.5 flex gap-1 overflow-x-auto pb-0.5">
+              {mine.map((r, i) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  title={`Rendu ${mine.length - i}`}
+                  onClick={() => updateData(id, { selectedRunId: r.id })}
+                  className={cn("shrink-0 rounded-md border-2", shown.id === r.id ? "border-foreground/80" : "border-transparent")}
+                >
+                  <Thumb assetId={r.assetId ?? undefined} status={r.status} className="h-8 w-12" />
+                </button>
+              ))}
+            </div>
+          )}
+          <SendToShot run={shown} />
+        </div>
+      )}
+    </NodeCard>
+  );
+}
 
 export const graphNodeTypes = {
   text: TextNode,
@@ -592,6 +724,9 @@ export const graphNodeTypes = {
   imageToVideo: ImageToVideoNode,
   videoToVideo: VideoToVideoNode,
   referenceToVideo: ReferenceToVideoNode,
+  removeBackground: RemoveBackgroundNode,
+  decompose: DecomposeNode,
+  compose: ComposeNode,
 };
 
 // --- Palette ---------------------------------------------------------------------------
@@ -608,6 +743,9 @@ export const GROUP: Record<NodeType, string> = {
   imageToVideo: "Génération",
   videoToVideo: "Génération",
   referenceToVideo: "Génération",
+  removeBackground: "Calques",
+  decompose: "Calques",
+  compose: "Calques",
 };
 
 export function NodePalette({

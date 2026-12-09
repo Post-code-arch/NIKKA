@@ -52,6 +52,7 @@
   --port-video: #f472b6;
   --port-text: #4ade80;
   --port-negative: #f87171;
+  --port-layers: #fb923c;
   --port-model: #facc15;
 }
 
@@ -91,6 +92,7 @@
   --color-port-video: var(--port-video);
   --color-port-text: var(--port-text);
   --color-port-negative: var(--port-negative);
+  --color-port-layers: var(--port-layers);
   --color-port-model: var(--port-model);
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);

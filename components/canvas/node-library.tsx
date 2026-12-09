@@ -1,23 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Ban,
-  ChevronLeft,
-  Clapperboard,
-  Film,
-  Image as ImageIcon,
-  LayoutPanelLeft,
-  Library,
-  Loader2,
-  Plus,
-  Search,
-  Sparkles,
-  Type,
-  Video,
-  Wand2,
-  type LucideIcon,
-} from "lucide-react";
+import { Ban, ChevronLeft, Clapperboard, Film, Image as ImageIcon, Layers, LayoutPanelLeft, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type LucideIcon } from "lucide-react";
 import type { CatalogItem, ModelCaps } from "@/app/api/models/catalog/route";
 import { IconPill } from "@/components/ui/pill";
 import { NODE_ORDER, NODE_SPECS, PORT_COLOR, type NodeType } from "@/lib/graph/types";
@@ -44,6 +28,9 @@ const ICON: Record<NodeType, LucideIcon> = {
   imageToVideo: Video,
   videoToVideo: Film,
   referenceToVideo: Library,
+  removeBackground: Scissors,
+  decompose: Layers,
+  compose: SquareStack,
 };
 
 /** The node a model of each kind goes into. */
@@ -54,10 +41,12 @@ export const NODE_FOR_KIND: Record<ModelKind, NodeType> = {
   i2v: "imageToVideo",
   v2v: "videoToVideo",
   r2v: "referenceToVideo",
+  cutout: "removeBackground",
+  layers: "decompose",
   llm: "promptEnhancer",
 };
 
-const KIND_ORDER: ModelKind[] = ["t2i", "i2i", "t2v", "i2v", "r2v", "v2v", "llm"];
+const KIND_ORDER: ModelKind[] = ["t2i", "i2i", "t2v", "i2v", "r2v", "v2v", "cutout", "layers", "llm"];
 
 /** Colour of the node's main output, so the library reads like the ports. */
 function accent(type: NodeType) {

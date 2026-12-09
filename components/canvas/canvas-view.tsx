@@ -41,6 +41,8 @@ import { useUiStore } from "@/lib/store/ui-store";
 import { GraphContext, NodePalette, graphNodeTypes } from "./graph-nodes";
 import { NODE_MIME, NodeLibrary } from "./node-library";
 import { CANVAS_SHORTCUTS, NODE_BY_KEY } from "./shortcuts";
+import { ComposeEditor } from "./compose-editor";
+import type { ComposeConfig } from "@/lib/graph/types";
 import { useRunner } from "./run-confirm";
 
 const edgeTypes = { gradient: GradientEdge };
@@ -133,6 +135,8 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
   const [loaded, setLoaded] = useState(false);
   const [palette, setPalette] = useState<{ x: number; y: number; flow: { x: number; y: number }; link?: PendingLink; search?: boolean } | null>(null);
   const [help, setHelp] = useState(false);
+  /** Composition whose layer editor is open. */
+  const [composeId, setComposeId] = useState<string | null>(null);
   /** Last mouse position over the canvas: keyboard-created nodes appear there. */
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const panelOpen = useUiStore((s) => s.nodePanelOpen);
@@ -410,6 +414,8 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
   // Cmd/Ctrl+D duplicate, Escape clear. Inside a text field, the field's own undo applies.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // The layer editor has its own keys.
+      if (composeId) return;
       const el = e.target as HTMLElement;
       if (el.closest?.("input, textarea, select, [contenteditable=true]")) return;
       const mod = e.metaKey || e.ctrlKey;
@@ -551,6 +557,14 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
         void loadRuns();
         void refresh();
       }),
+    // Saved graph first: the editor reads the layers wired right now.
+    openCompose: (nodeId: string) => void flush().then(() => setComposeId(nodeId)),
+    renderCompose: async (nodeId: string) => {
+      await flush();
+      await api(`/api/projects/${project.id}/canvas/compose`, { body: { nodeId } });
+      setNodes((ns) => ns.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, selectedRunId: undefined } } : n)));
+      await loadRuns();
+    },
     upload: (nodeId: string, file: File) => {
       const form = new FormData();
       form.append("files", file);
@@ -731,6 +745,24 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
             <Crosshair />
           </IconPill>
         </Island>
+
+        {composeId && (
+          <ComposeEditor
+            projectId={project.id}
+            nodeId={composeId}
+            onClose={() => setComposeId(null)}
+            onApply={async (cfg: ComposeConfig) => {
+              // Placements into the node, saved, then flattened server side.
+              const patchNode = <T extends { id: string; data: GraphNodeData }>(n: T): T =>
+                n.id === composeId ? { ...n, data: { ...n.data, compose: cfg, selectedRunId: undefined } } : n;
+              latest.current = { ...latest.current, nodes: latest.current.nodes.map(patchNode) };
+              setNodes((ns) => ns.map(patchNode));
+              await flush();
+              await api(`/api/projects/${project.id}/canvas/compose`, { body: { nodeId: composeId } });
+              await loadRuns();
+            }}
+          />
+        )}
 
         {help && (
           <div className="island absolute top-14 right-4 z-30 w-[440px] p-3" role="dialog" aria-label="Raccourcis du canvas">
