@@ -1,7 +1,8 @@
 import { and, eq, lte } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { pricingUnit, recordObservedPrice } from "@/lib/models/store";
-import type { Job } from "@/db/schema";
+import { z } from "zod";
+import type { Job, NodeRunMeta, RunLayer } from "@/db/schema";
 import {
   downloadToAssets,
   getPrediction,
@@ -143,6 +144,7 @@ async function pollJob(job: Job): Promise<void> {
     assetIds.push(asset.id);
   }
   if (assetIds.length === 0) return finishFailed(job, "Aucun média image/vidéo dans la sortie");
+  const meta = layerMeta(data, assetIds);
 
   // Atlas reports the billed price of the prediction: the real cost, when given.
   const billed = Number(data.price);
@@ -150,7 +152,37 @@ async function pollJob(job: Job): Promise<void> {
   if (actualUsd !== undefined) learnPrice(job, actualUsd, assetIds[0]);
   if (job.takeId) completeTake(job, job.takeId, assetIds, attempts, actualUsd);
   else if (job.refGenerationId) completeRefGeneration(job, job.refGenerationId, assetIds, attempts, actualUsd);
-  else if (job.nodeRunId) completeNodeRun(job, job.nodeRunId, assetIds, attempts, actualUsd);
+  else if (job.nodeRunId) completeNodeRun(job, job.nodeRunId, assetIds, attempts, actualUsd, meta);
+}
+
+const LayerInfoSchema = z.looseObject({
+  z_index: z.number().optional(),
+  bounding_box: z.looseObject({ absolute: z.array(z.number()).optional() }).nullish(),
+  name: z.string().nullish(),
+  description: z.string().nullish(),
+});
+
+/**
+ * A layer decomposition answers with `layers`, index-aligned with its outputs:
+ * the base (z 0) then each layer with its box in the base image. Kept with the
+ * result so a Composition can put every layer back in place.
+ */
+function layerMeta(data: Record<string, unknown>, assetIds: string[]): NodeRunMeta | undefined {
+  const parsed = z.array(LayerInfoSchema).safeParse(data.layers);
+  if (!parsed.success || !parsed.data.length) return undefined;
+  const base = getDb().select().from(schema.assets).where(eq(schema.assets.id, assetIds[0])).get();
+  const layers: RunLayer[] = assetIds.map((assetId, i) => {
+    const l = parsed.data[i] ?? {};
+    const b = l.bounding_box?.absolute;
+    return {
+      assetId,
+      z: l.z_index ?? i,
+      ...(b && b.length === 4 && i > 0 ? { box: [b[0], b[1], b[2], b[3]] as [number, number, number, number] } : {}),
+      ...(l.name ? { name: l.name } : {}),
+      ...(l.description ? { description: l.description } : {}),
+    };
+  });
+  return { width: base?.width ?? undefined, height: base?.height ?? undefined, layers: layers.sort((a, b) => a.z - b.z) };
 }
 
 /**
@@ -250,17 +282,17 @@ function completeRefGeneration(job: Job, genId: string, assetIds: string[], atte
   });
 }
 
-function completeNodeRun(job: Job, runId: string, assetIds: string[], attempts: number, actualUsd?: number) {
+function completeNodeRun(job: Job, runId: string, assetIds: string[], attempts: number, actualUsd?: number, meta?: NodeRunMeta) {
   const db = getDb();
   const run = db.select().from(schema.nodeRuns).where(eq(schema.nodeRuns.id, runId)).get();
   if (!run) return;
   db.transaction((tx) => {
     tx.update(schema.nodeRuns)
-      .set({ status: "completed", assetId: assetIds[0], costActualUsd: actualUsd ?? run.costEstimatedUsd, error: null })
+      .set({ status: "completed", assetId: assetIds[0], costActualUsd: actualUsd ?? run.costEstimatedUsd, error: null, ...(meta ? { meta } : {}) })
       .where(eq(schema.nodeRuns.id, run.id))
       .run();
-    // Extra outputs become extra results of the same node.
-    for (const assetId of assetIds.slice(1)) {
+    // Extra outputs become extra results of the same node (a decomposition keeps them as its layers).
+    for (const assetId of meta ? [] : assetIds.slice(1)) {
       tx.insert(schema.nodeRuns)
         .values({
           projectId: run.projectId,

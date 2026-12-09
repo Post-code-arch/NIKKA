@@ -1,6 +1,7 @@
 import type { CameraCapabilities } from "@/lib/camera/phrasing";
 
-export type ModelKind = "t2i" | "i2i" | "t2v" | "i2v" | "v2v" | "r2v" | "llm";
+/** cutout: background removal · layers: layer decomposition (one image in, positioned layers out). */
+export type ModelKind = "t2i" | "i2i" | "t2v" | "i2v" | "v2v" | "r2v" | "cutout" | "layers" | "llm";
 export type ModelTier = "sketch" | "draft" | "quality";
 
 /** NIKKA-side inputs, mapped to each model's own schema by `mapInputs`. */
@@ -21,6 +22,10 @@ export interface GenericInputs {
   /** Definition picked in the node (1K/2K/4K, 720p…). */
   resolution?: string;
   quality?: string;
+  /** The one image a cutout / decomposition works on. */
+  sourceImageUrl?: string;
+  /** Decomposition: most outputs (base + layers). */
+  layerCount?: number;
 }
 
 export type { CameraCapabilities };
@@ -37,6 +42,8 @@ export interface ModelEntry {
   supportsSeed?: boolean;
   supportsNegativePrompt?: boolean;
   durations?: number[];
+  /** Decomposition: most outputs it can return (base + layers). */
+  maxLayers?: number;
   /** The model takes a duration input. Without one, a video edit keeps the source's length. */
   supportsDuration?: boolean;
   /** Its duration can follow the input video (-1): editing a video keeps its length. */

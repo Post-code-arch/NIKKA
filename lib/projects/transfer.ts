@@ -64,7 +64,13 @@ function collectAssetIds(m: ProjectRows): string[] {
   const add = (v: unknown) => typeof v === "string" && v && ids.add(v);
   m.takes.forEach((t) => add(t.assetId));
   m.refGenerations.forEach((g) => (add(g.assetId), add(g.sourceAssetId)));
-  m.nodeRuns.forEach((r) => add(r.assetId));
+  m.nodeRuns.forEach((r) => {
+    add(r.assetId);
+    // Layers of a decomposed image.
+    ((r.meta as { layers?: { assetId: string }[] } | null)?.layers ?? []).forEach((l) => add(l.assetId));
+  });
+  // Images given with the brief.
+  ((m.project.digest as { images?: { assetId: string }[] } | null)?.images ?? []).forEach((im) => add(im.assetId));
   m.referenceVariants.forEach((v) => ((v.views as { assetId: string }[]) ?? []).forEach((x) => add(x.assetId)));
   const canvas = (m.project.canvas ?? {}) as { nodes?: { data?: { assetId?: string } }[] };
   canvas.nodes?.forEach((n) => add(n.data?.assetId));
@@ -164,7 +170,10 @@ export async function importProject(zip: Uint8Array): Promise<{ id: string; name
     if (n.data?.referenceId) n.data.referenceId = ref(n.data.referenceId) ?? undefined;
     if (n.data?.selectedRunId) n.data.selectedRunId = ref(n.data.selectedRunId) ?? undefined;
   }
-  const digest = structuredClone((m.project.digest ?? {}) as { applied?: { referenceIds?: string[]; sequenceIds?: string[] } });
+  const digest = structuredClone(
+    (m.project.digest ?? {}) as { applied?: { referenceIds?: string[]; sequenceIds?: string[] }; images?: { assetId: string }[] },
+  );
+  if (digest.images) digest.images = digest.images.flatMap((im) => (asset(im.assetId) ? [{ ...im, assetId: asset(im.assetId)! }] : []));
   if (digest.applied) {
     digest.applied.referenceIds = (digest.applied.referenceIds ?? []).map(ref).filter((x): x is string => !!x);
     digest.applied.sequenceIds = (digest.applied.sequenceIds ?? []).map(ref).filter((x): x is string => !!x);
@@ -241,10 +250,18 @@ export async function importProject(zip: Uint8Array): Promise<{ id: string; name
           shotId: ref(r.shotId),
           assetId: asset(r.assetId),
           sentTakeId: ref(r.sentTakeId),
+          meta: remapMeta(r.meta, asset),
           ...finished(r),
         } as typeof schema.nodeRuns.$inferInsert)
         .run();
     }
   });
   return { id: projectId, name };
+}
+
+/** A decomposition's layers point to the imported copies of their images. */
+function remapMeta(meta: unknown, asset: (old: unknown) => string | null) {
+  const m = meta as { layers?: { assetId: string }[] } | null | undefined;
+  if (!m?.layers) return (meta as Record<string, unknown> | null | undefined) ?? null;
+  return { ...m, layers: m.layers.flatMap((l) => (asset(l.assetId) ? [{ ...l, assetId: asset(l.assetId)! }] : [])) };
 }

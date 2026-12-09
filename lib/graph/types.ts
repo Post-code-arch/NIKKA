@@ -7,14 +7,18 @@ import { z } from "zod";
  * mask, relight…) are added here without touching the engine.
  */
 
-/** "negative" is its own type so a negative prompt is never wired into a prompt by mistake. */
-export type PortType = "text" | "image" | "video" | "negative";
+/**
+ * "negative" is its own type so a negative prompt is never wired into a prompt by mistake.
+ * "layers" is a stack of positioned images (a decomposed image) that a Composition reassembles.
+ */
+export type PortType = "text" | "image" | "video" | "negative" | "layers";
 
 export const PORT_COLOR: Record<PortType, string> = {
   text: "var(--port-text)",
   image: "var(--port-image)",
   video: "var(--port-video)",
   negative: "var(--port-negative)",
+  layers: "var(--port-layers)",
 };
 
 export const PORT_LABEL: Record<PortType, string> = {
@@ -22,6 +26,7 @@ export const PORT_LABEL: Record<PortType, string> = {
   image: "image",
   video: "vidéo",
   negative: "négatif",
+  layers: "calques",
 };
 
 export interface PortSpec {
@@ -46,6 +51,9 @@ export const NODE_TYPES = [
   "imageToVideo",
   "videoToVideo",
   "referenceToVideo",
+  "removeBackground",
+  "decompose",
+  "compose",
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 
@@ -55,7 +63,7 @@ export interface NodeSpec {
   inputs: PortSpec[];
   outputs: PortSpec[];
   /** Generators call a model of this kind and produce results. */
-  model?: "t2i" | "t2v" | "i2v" | "v2v" | "r2v";
+  model?: "t2i" | "t2v" | "i2v" | "v2v" | "r2v" | "cutout" | "layers";
   /** Other model kinds the node may use (text → image with references uses an edit model). */
   altModels?: ("i2i" | "r2v")[];
   /** Calls the LLM (text in, text out). */
@@ -163,9 +171,72 @@ export const NODE_SPECS: Record<NodeType, NodeSpec> = {
     outputs: [{ id: "video", type: "video" }],
     model: "r2v",
   },
+  removeBackground: {
+    label: "Détourer",
+    description: "Isole le sujet d'une image sur fond transparent",
+    inputs: [
+      { id: "image", type: "image", label: "image" },
+      { id: "prompt", type: "text", label: "quoi garder", optional: true },
+    ],
+    outputs: [{ id: "image", type: "image", label: "détouré" }],
+    model: "cutout",
+  },
+  decompose: {
+    label: "Décomposer en calques",
+    description: "Découpe une image en un fond et des calques transparents, chacun à sa place",
+    inputs: [
+      { id: "image", type: "image", label: "image" },
+      { id: "prompt", type: "text", label: "quoi isoler", optional: true },
+    ],
+    outputs: [
+      { id: "layers", type: "layers", label: "calques" },
+      { id: "image", type: "image", label: "calque choisi" },
+    ],
+    model: "layers",
+  },
+  compose: {
+    label: "Composition",
+    description: "Superpose des images en calques : position, taille, opacité, fusion (rendu local gratuit)",
+    inputs: [
+      { id: "layers", type: "layers", label: "pile", optional: true },
+      { id: "images", type: "image", label: "images", multiple: true, optional: true },
+    ],
+    outputs: [{ id: "image", type: "image" }],
+  },
 };
 
 export const NODE_ORDER: NodeType[] = [...NODE_TYPES];
+
+export const BLEND_MODES = ["normal", "multiply", "screen", "overlay", "darken", "lighten", "soft-light", "hard-light", "difference"] as const;
+export type BlendMode = (typeof BLEND_MODES)[number];
+
+/** One layer's placement in a Composition, in frame pixels. */
+export const LayerPlacementSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  w: z.number().positive(),
+  h: z.number().positive(),
+  opacity: z.number().min(0).max(1).default(1),
+  blend: z.enum(BLEND_MODES).default("normal"),
+  hidden: z.boolean().default(false),
+  flipX: z.boolean().default(false),
+});
+export type LayerPlacement = z.infer<typeof LayerPlacementSchema>;
+
+/**
+ * A Composition: frame size, background, stacking order (bottom → top) and each
+ * layer's placement. Layers are keyed by where they come from: "<node>#<z>" for a
+ * layer of a decomposed image, "<node>:<i>" for the i-th image on "images".
+ * Layers without a placement get a default one.
+ */
+export const ComposeConfigSchema = z.object({
+  width: z.number().int().min(16).max(8192),
+  height: z.number().int().min(16).max(8192),
+  background: z.string().max(20).default("transparent"),
+  order: z.array(z.string()).default([]),
+  layers: z.record(z.string(), LayerPlacementSchema).default({}),
+});
+export type ComposeConfig = z.infer<typeof ComposeConfigSchema>;
 
 export const GraphNodeDataSchema = z.looseObject({
   /** text; prompt enhancer: its (editable) result */
@@ -191,6 +262,11 @@ export const GraphNodeDataSchema = z.looseObject({
   quality: z.string().max(20).optional(),
   /** generators: the result passed downstream (default: latest completed). */
   selectedRunId: z.string().optional(),
+  /** decompose: most images to get back (base + layers); the layer sent on "calque choisi" (0 = base). */
+  layerCount: z.number().int().min(2).max(100).optional(),
+  layerIndex: z.number().int().min(0).max(100).optional(),
+  /** compose: the frame and each layer's placement (see ComposeConfig). */
+  compose: z.lazy(() => ComposeConfigSchema).optional(),
 });
 export type GraphNodeData = z.infer<typeof GraphNodeDataSchema>;
 

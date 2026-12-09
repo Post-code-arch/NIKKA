@@ -24,6 +24,8 @@ import { CanvasGraphSchema, NODE_SPECS, incoming, isValidEdge, sanitizeGraph, ty
  */
 
 const DEFAULT_DURATION_SEC = 5;
+/** Decomposition: base + up to 7 layers unless the node asks for more. */
+export const DEFAULT_LAYER_COUNT = 8;
 
 function loadProject(projectId: string) {
   const project = getDb().select().from(schema.projects).where(eq(schema.projects.id, projectId)).get();
@@ -85,7 +87,15 @@ export function assetOf(node: GraphNode, runs: NodeRun[]): string | undefined {
 export function assetsOf(node: GraphNode, runs: NodeRun[]): string[] {
   if (node.type === "image" || node.type === "video") return node.data.assetId ? [node.data.assetId] : [];
   if (node.type === "reference") return referenceOf(node)?.assetIds ?? [];
-  if (NODE_SPECS[node.type].model) {
+  // A decomposition passes the chosen layer as an image (default: the first layer above the base).
+  if (node.type === "decompose") {
+    const run = selectedRun(node, runs);
+    const layers = run?.meta?.layers ?? [];
+    const id = layers[node.data.layerIndex ?? (layers.length > 1 ? 1 : 0)]?.assetId ?? run?.assetId;
+    return id ? [id] : [];
+  }
+  // Generators and compositions pass their selected result.
+  if (NODE_SPECS[node.type].model || node.type === "compose") {
     const id = selectedRun(node, runs)?.assetId;
     return id ? [id] : [];
   }
@@ -226,7 +236,9 @@ export async function runNode(projectId: string, opts: RunOptions): Promise<{ es
   const graph = sanitizeGraph(project.canvas);
   const node = findGenNode(graph, opts.nodeId);
   const model = nodeModel(node, graph);
-  const prompt = resolvePrompt(graph, node);
+  // A cutout or a decomposition works without a prompt (it only says what to keep / isolate).
+  const oneImage = node.type === "removeBackground" || node.type === "decompose";
+  const prompt = oneImage ? incomingText(graph, node) : resolvePrompt(graph, node);
   const generic: GenericInputs = { prompt, durationSec: durationOf(node, model), ...choiceOf(node) };
   const runs = nodeRunsOf(projectId);
   const wired = (handle: string) => incoming(graph, node.id, handle);
@@ -251,6 +263,16 @@ export async function runNode(projectId: string, opts: RunOptions): Promise<{ es
       throw new GenerationError(`${model.label} n'accepte pas de vidéo en référence : choisis un modèle marqué « vidéo réf »`, 400);
     }
     generic.sourceVideoUrl = await uploadAsset(sourceId);
+  }
+
+  // Cutout / decomposition: the one image worked on.
+  if (oneImage) {
+    const srcId = wired("image").flatMap((n) => assetsOf(n, runs))[0];
+    if (!srcId) throw new GenerationError("Branche une image (importée, de la bible ou générée) sur l'entrée « image »", 400);
+    const src = getDb().select().from(schema.assets).where(eq(schema.assets.id, srcId)).get();
+    if (src?.kind !== "image") throw new GenerationError("L'entrée « image » doit recevoir une image", 400);
+    generic.sourceImageUrl = await uploadAsset(srcId);
+    if (node.type === "decompose") generic.layerCount = node.data.layerCount ?? DEFAULT_LAYER_COUNT;
   }
 
   // References → video: images and/or videos as references.

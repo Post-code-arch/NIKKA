@@ -204,6 +204,24 @@ export const refGenerations = sqliteTable(
  * Output of a generation node of the project canvas. Results stay in the
  * canvas until the user sends one to a shot, which creates a Take there.
  */
+/** One layer of a decomposed image: its file, stacking order and box in the base image (pixels). */
+export interface RunLayer {
+  assetId: string;
+  z: number;
+  /** [x1, y1, x2, y2] in the base image; absent on the base. */
+  box?: [number, number, number, number];
+  name?: string;
+  description?: string;
+}
+
+export interface NodeRunMeta {
+  /** Base image size (pixels): the frame the boxes refer to. */
+  width?: number;
+  height?: number;
+  /** Base first (z 0), then layers bottom-up. */
+  layers?: RunLayer[];
+}
+
 export const nodeRuns = sqliteTable(
   "node_runs",
   {
@@ -225,6 +243,8 @@ export const nodeRuns = sqliteTable(
     error: text("error"),
     /** Take created when the user sent this result to the shot. */
     sentTakeId: text("sent_take_id"),
+    /** Layer decomposition: the base and every layer with its place (see NodeRunMeta). */
+    meta: text("meta", { mode: "json" }).$type<NodeRunMeta>(),
     createdAt: now("created_at"),
   },
   (t) => [index("node_runs_project_idx").on(t.projectId)],

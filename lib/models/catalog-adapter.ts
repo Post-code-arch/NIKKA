@@ -35,6 +35,10 @@ export interface ModelDescriptor {
     endImage?: string;
     /** auto: the schema accepts -1 = "follow the input video" (Seedance 2.5 video editing). */
     duration?: { name: string; values: number[]; auto?: boolean };
+    /** Cutout / decomposition: the one image worked on. */
+    sourceImage?: string;
+    /** Decomposition: most outputs (base + layers). */
+    layerCount?: { name: string; min: number; max: number };
   };
   /** Fixed values sent with every call (audio off…). */
   fixed: Record<string, unknown>;
@@ -65,6 +69,9 @@ export function classify(m: Pick<CatalogModel, "model" | "type">): ModelKind | n
   const id = m.model.toLowerCase();
   if (m.type === "Text") return "llm";
   if (m.type === "Image") {
+    // One image in, a cutout or positioned layers out (Bria RMBG, Seedream layer decomposition…).
+    if (/remove-background|background-removal|\brmbg\b|matting/.test(id)) return "cutout";
+    if (/layer-decomposition|layered|decompos/.test(id)) return "layers";
     if (/text-to-image|\/t2i\b|generate$/.test(id)) return "t2i";
     if (/edit|image-to-image|\/i2i\b|reference/.test(id)) return "i2i";
     return null;
@@ -150,6 +157,12 @@ export function describe(m: CatalogModel, schema: ModelInputSchema, price: { usd
     if (!fields.images && !fields.videoRefs) throw new Error(`${m.model} : aucun champ de référence dans le schéma`);
     // Optional first frame (Kling): not used by NIKKA, never required.
   }
+  if (kind === "cutout" || kind === "layers") {
+    fields.sourceImage = claim(findField(schema, ["image", "image_url", "input_image"]));
+    if (!fields.sourceImage) throw new Error(`${m.model} : aucun champ d'image dans le schéma`);
+    const n = props.num_images as (SchemaProperty & { minimum?: number; maximum?: number }) | undefined;
+    if (kind === "layers" && n) fields.layerCount = { name: claim("num_images")!, min: n.minimum ?? 2, max: Math.min(100, n.maximum ?? 30) };
+  }
   if (kind === "i2v") {
     fields.startImage = claim(findField(schema, START_IMAGE_FIELDS));
     if (!fields.startImage) throw new Error(`${m.model} : aucun champ d'image de départ dans le schéma`);
@@ -178,10 +191,12 @@ export function describe(m: CatalogModel, schema: ModelInputSchema, price: { usd
 
   const unfilled = (schema.required ?? []).filter((k) => !used.has(k) && props[k]?.default === undefined);
   if (unfilled.length) throw new Error(`${m.model} : champs requis non pris en charge (${unfilled.join(", ")})`);
-  if (!fields.prompt && kind !== "i2v") throw new Error(`${m.model} : pas de champ prompt`);
+  // A cutout or a decomposition works without a prompt (it only narrows what is kept).
+  if (!fields.prompt && kind !== "i2v" && kind !== "cutout" && kind !== "layers") throw new Error(`${m.model} : pas de champ prompt`);
 
   const video = kind === "i2v" || kind === "t2v" || kind === "v2v" || kind === "r2v";
-  const unit = price?.unit === "image" || price?.unit === "second" ? price.unit : video ? "second" : "image";
+  // A decomposition is one call whatever the number of layers: priced per request until a bill says otherwise.
+  const unit = kind === "layers" ? "request" : price?.unit === "image" || price?.unit === "second" ? price.unit : video ? "second" : "image";
   const usd = price?.usd ?? 0;
   return {
     id: m.model,
@@ -255,6 +270,7 @@ export function entryFromDescriptor(d: ModelDescriptor): ModelEntry {
     durations: f.duration?.values,
     supportsDuration: !!f.duration,
     autoDuration: !!f.duration?.auto,
+    maxLayers: f.layerCount?.max,
     options: d.options,
     mapInputs: (g: GenericInputs) => {
       const body: Record<string, unknown> = {
@@ -264,7 +280,10 @@ export function entryFromDescriptor(d: ModelDescriptor): ModelEntry {
       // Editing a source video with a model whose duration can follow it (-1): the
       // prompt must address the video (@Video1) for the model to switch to edit mode.
       const editing = !!f.duration?.auto && !!g.sourceVideoUrl;
-      if (f.prompt) body[f.prompt] = editing && !/@video\d/i.test(g.prompt) ? `Edit @Video1: ${g.prompt}` : g.prompt;
+      // An empty prompt is not sent (optional for a cutout or a decomposition, and it can change the price).
+      if (f.prompt && g.prompt) body[f.prompt] = editing && !/@video\d/i.test(g.prompt) ? `Edit @Video1: ${g.prompt}` : g.prompt;
+      if (f.sourceImage && g.sourceImageUrl) body[f.sourceImage] = g.sourceImageUrl;
+      if (f.layerCount && g.layerCount) body[f.layerCount.name] = Math.max(f.layerCount.min, Math.min(f.layerCount.max, g.layerCount));
       if (f.negativePrompt && g.negativePrompt) body[f.negativePrompt] = g.negativePrompt;
       if (f.seed && g.seed !== undefined) body[f.seed] = g.seed;
       if (f.images && g.referenceImageUrls?.length) {

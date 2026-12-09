@@ -24,18 +24,42 @@ function delayMs(kind: "image" | "video"): number {
   return kind === "image" ? 2000 : 4000;
 }
 
+type MockKind = "image" | "video" | "cutout" | "layers";
+
 export function mockSubmit(kind: "image" | "video", body: Record<string, unknown>): string {
   const seed = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 8);
-  return `mock-${kind}-${Date.now()}-${seed}-${randomBytes(3).toString("hex")}`;
+  // Cutouts and decompositions answer with transparent images (and layer boxes).
+  const model = String(body.model ?? "");
+  const k: MockKind = /remove-background/.test(model) ? "cutout" : /layer-decomposition/.test(model) ? "layers" : kind;
+  return `mock-${k}-${Date.now()}-${seed}-${randomBytes(3).toString("hex")}`;
 }
 
+/** Fake decomposition of a 512×288 image: a base and three layers, each with its box. */
+export const MOCK_LAYERS = [
+  { name: "sujet", description: "silhouette au centre gauche", box: [40, 30, 210, 270] },
+  { name: "logo", description: "pastille en haut à droite", box: [330, 40, 470, 120] },
+  { name: "objet", description: "forme posée en bas à droite", box: [280, 170, 480, 270] },
+] as const;
+
 export function mockPrediction(id: string): PredictionData {
-  const m = /^mock-(image|video)-(\d+)-([0-9a-f]+)-/.exec(id);
+  const m = /^mock-(image|video|cutout|layers)-(\d+)-([0-9a-f]+)-/.exec(id);
   if (!m) return { id, status: "failed", error: "Unknown mock prediction id" };
-  const kind = m[1] as "image" | "video";
+  const kind = m[1] as MockKind;
   const created = Number(m[2]);
-  if (Date.now() - created < delayMs(kind)) return { id, status: "processing" };
-  const ext = kind === "image" ? "png" : "mp4";
+  if (Date.now() - created < delayMs(kind === "video" ? "video" : "image")) return { id, status: "processing" };
+  if (kind === "layers") {
+    return {
+      id,
+      model: "mock/layer-decomposition",
+      status: "completed",
+      outputs: [0, 1, 2, 3].map((i) => `${MOCK_SCHEME}layers/${m[3]}-${i}.png`),
+      layers: [
+        { z_index: 0 },
+        ...MOCK_LAYERS.map((l, i) => ({ z_index: i + 1, name: l.name, description: l.description, bounding_box: { absolute: [...l.box] } })),
+      ],
+    };
+  }
+  const ext = kind === "video" ? "mp4" : "png";
   return {
     id,
     model: `mock/${kind}`,
@@ -123,11 +147,33 @@ export async function makeMockMp4(seedHex: string): Promise<Buffer> {
   }
 }
 
+/** Transparent PNG with one soft shape (a fake cutout or layer). */
+async function makeMockRgba(seedHex: string, width: number, height: number, shape: "ellipse" | "rect"): Promise<Buffer> {
+  const { default: sharp } = await import("sharp");
+  const s = parseInt(seedHex.slice(0, 6).padEnd(6, "0"), 16);
+  const color = `rgb(${(s >> 16) & 0xff},${(s >> 8) & 0xff},${s & 0xff})`;
+  const body =
+    shape === "ellipse"
+      ? `<ellipse cx="${width / 2}" cy="${height / 2}" rx="${width * 0.35}" ry="${height * 0.42}" fill="${color}"/>`
+      : `<rect x="${width * 0.08}" y="${height * 0.08}" width="${width * 0.84}" height="${height * 0.84}" rx="${Math.min(width, height) * 0.2}" fill="${color}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${body}</svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
 export async function fetchMockMedia(url: string): Promise<{ data: Buffer; contentType: string }> {
   const rest = url.slice(MOCK_SCHEME.length);
   const [kind, file] = rest.split("/");
   const seed = (file ?? "").split(".")[0] || "808080";
   if (kind === "image") return { data: makeMockPng(seed), contentType: "image/png" };
+  if (kind === "cutout") return { data: await makeMockRgba(seed, 512, 288, "ellipse"), contentType: "image/png" };
+  if (kind === "layers") {
+    const [hex, index] = seed.split("-");
+    const i = Number(index);
+    if (!i) return { data: makeMockPng(hex), contentType: "image/png" };
+    const [x1, y1, x2, y2] = MOCK_LAYERS[i - 1]?.box ?? [0, 0, 64, 64];
+    const shift = (i * 0x3a7b11).toString(16).padStart(6, "0");
+    return { data: await makeMockRgba(shift, x2 - x1, y2 - y1, i === 1 ? "ellipse" : "rect"), contentType: "image/png" };
+  }
   if (kind === "video") return { data: await makeMockMp4(seed), contentType: "video/mp4" };
   throw new Error(`Cannot download mock url ${url}`);
 }
