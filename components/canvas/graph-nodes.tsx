@@ -400,7 +400,9 @@ function GeneratorNode({ data, id, type, selected }: Props) {
   const opts = choicesOf(model?.options);
   const chosen = resolveChoice(model?.options, pick);
   const option = optionKey(model?.options, pick);
-  const unit = model ? estimateCostUsd(model, { seconds: video ? duration : 5, option }) : 0;
+  // A decomposition is billed per image returned: estimated on the most it may return.
+  const images = type === "decompose" ? (data.layerCount ?? 8) : 1;
+  const unit = model ? images * estimateCostUsd(model, { seconds: video ? duration : 5, option }) : 0;
   const unconfirmed = model ? priceUnconfirmed(model, option) : false;
   const mine = runs.filter((r) => r.nodeId === id);
   const status = runSummary(mine);

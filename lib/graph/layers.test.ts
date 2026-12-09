@@ -111,7 +111,8 @@ describe("cutout, decomposition and composition (mock)", () => {
     });
 
     // No prompt needed; the decomposition is one call.
-    expect(estimateRun(project.id, { nodeId: "dec" }).costEstimatedUsd).toBe(0.003);
+    // Billed per image returned: estimated on the most it may return (6).
+    expect(estimateRun(project.id, { nodeId: "dec" }).costEstimatedUsd).toBe(0.018);
     const dec = await runNode(project.id, { nodeId: "dec" });
     expect(dec.runs[0].params).toMatchObject({ num_images: 6 });
     expect(dec.runs[0].params).not.toHaveProperty("prompt");
@@ -190,12 +191,31 @@ describe("catalog: cutout and layer models", () => {
       },
     });
     const d = describeModel(m, schema, { usd: 0.014, unit: "image" });
-    expect(d.pricing.unit).toBe("request");
+    expect(d.pricing.unit).toBe("image");
     const e = entryFromDescriptor(d);
     expect(e.maxLayers).toBe(100);
     const body = e.mapInputs({ prompt: "", sourceImageUrl: "https://x/a.png", layerCount: 8 });
     expect(body).toMatchObject({ image: "https://x/a.png", num_images: 8 });
     expect(body).not.toHaveProperty("prompt");
     expect(e.mapInputs({ prompt: "le logo", sourceImageUrl: "https://x/a.png", layerCount: 500 })).toMatchObject({ prompt: "le logo", num_images: 100 });
+  });
+});
+
+describe("decomposition price", () => {
+  it("is cautious until a bill: the published price, per image it may return", async () => {
+    const { writeFile: write } = await import("node:fs/promises");
+    const { describe: describeModel } = await import("@/lib/models/catalog-adapter");
+    const { CatalogModelSchema, ModelInputSchemaSchema } = await import("@/lib/atlas/schemas");
+    const m = CatalogModelSchema.parse({ model: "bytedance/seedream-v5.5/layer-decomposition", type: "Image", price: { actual: { base_price: "0.014", unit: "image" } } });
+    const d = describeModel(m, ModelInputSchemaSchema.parse({ required: ["image"], properties: { image: { type: "string" }, num_images: { type: "integer", minimum: 2, maximum: 100 } } }), { usd: 0.014, unit: "image" });
+    await write(path.join(dir, "models.json"), JSON.stringify({ media: [d], llm: [], observed: {} }));
+    const { readStore, recordObservedPrice } = await import("@/lib/models/store");
+    const entry = () => readStore().entries.find((e) => e.id === d.id)!;
+    expect(entry().pricing.usd).toBe(0.7406);
+    expect(entry().priceConfirmed).toBe(false);
+    // A bill of 0.14 for 10 images returned: 0.014 per image, confirmed.
+    recordObservedPrice(d.id, 0.014);
+    expect(entry().pricing.usd).toBe(0.014);
+    expect(entry().priceConfirmed).toBe(true);
   });
 });

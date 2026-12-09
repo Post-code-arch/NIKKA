@@ -149,7 +149,8 @@ async function pollJob(job: Job): Promise<void> {
   // Atlas reports the billed price of the prediction: the real cost, when given.
   const billed = Number(data.price);
   const actualUsd = Number.isFinite(billed) && billed >= 0 && !mock ? billed : undefined;
-  if (actualUsd !== undefined) learnPrice(job, actualUsd, assetIds[0]);
+  // A decomposition is billed for every image it returned.
+  if (actualUsd !== undefined) learnPrice(job, meta?.layers?.length ? actualUsd / meta.layers.length : actualUsd, assetIds[0]);
   if (job.takeId) completeTake(job, job.takeId, assetIds, attempts, actualUsd);
   else if (job.refGenerationId) completeRefGeneration(job, job.refGenerationId, assetIds, attempts, actualUsd);
   else if (job.nodeRunId) completeNodeRun(job, job.nodeRunId, assetIds, attempts, actualUsd, meta);

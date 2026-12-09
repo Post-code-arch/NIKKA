@@ -177,7 +177,7 @@ export const MOCK_MODELS: ModelEntry[] = [
     label: "Mock · décomposition en calques",
     kind: "layers",
     maxLayers: 30,
-    pricing: { unit: "request", usd: 0.003 },
+    pricing: { unit: "image", usd: 0.003 },
     tier: "quality",
     endpoint: "generateImage",
     mock: true,

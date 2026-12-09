@@ -195,8 +195,8 @@ export function describe(m: CatalogModel, schema: ModelInputSchema, price: { usd
   if (!fields.prompt && kind !== "i2v" && kind !== "cutout" && kind !== "layers") throw new Error(`${m.model} : pas de champ prompt`);
 
   const video = kind === "i2v" || kind === "t2v" || kind === "v2v" || kind === "r2v";
-  // A decomposition is one call whatever the number of layers: priced per request until a bill says otherwise.
-  const unit = kind === "layers" ? "request" : price?.unit === "image" || price?.unit === "second" ? price.unit : video ? "second" : "image";
+  // A decomposition is priced per image returned (base + layers); the estimate takes the most it may return.
+  const unit = price?.unit === "image" || price?.unit === "second" ? price.unit : video ? "second" : "image";
   const usd = price?.usd ?? 0;
   return {
     id: m.model,

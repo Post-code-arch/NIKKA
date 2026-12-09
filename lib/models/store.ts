@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import { DESCRIPTOR_VERSION, classify, describe, describeLlm, entryFromDescriptor, type LlmDescriptor, type ModelDescriptor } from "./catalog-adapter";
 import { choicesOf, optionKey, optionKeyFromBody } from "./options";
-import { KNOWN_PRICES } from "./known-prices";
+import { KNOWN_PRICES, PUBLISHED_PRICES } from "./known-prices";
 import type { ModelEntry } from "./types";
 
 /**
@@ -40,7 +40,10 @@ export function readStore(): Required<Omit<StoreFile, "offered">> & { entries: M
       // Known real prices first, then what this install learned.
       for (const [key, known] of Object.entries(KNOWN_PRICES)) if (key.startsWith(`${d.id}|`)) byOption[key.slice(d.id.length + 1)] = known;
       for (const [key, o] of Object.entries(data.observed)) if (key.startsWith(`${d.id}|`)) byOption[key.slice(d.id.length + 1)] = o.usd;
-      const entry = entryFromDescriptor(usd !== undefined ? { ...d, pricing: { ...d.pricing, usd }, priceUnitAssumed: false } : d);
+      // Not billed yet: a higher price published on the model's page wins over the catalog's.
+      const published = usd === undefined ? PUBLISHED_PRICES[d.id] : undefined;
+      const price = usd ?? (published !== undefined && published > d.pricing.usd ? published : undefined);
+      const entry = entryFromDescriptor(price !== undefined ? { ...d, pricing: { ...d.pricing, usd: price }, priceUnitAssumed: false } : d);
       return { ...entry, pricingByOption: byOption, priceConfirmed: usd !== undefined };
     });
     cache = { mtime, path: f, data, entries };

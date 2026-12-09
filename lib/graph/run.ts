@@ -204,10 +204,15 @@ export function estimateRun(projectId: string, opts: RunOptions): RunEstimate {
   const node = findGenNode(graph, opts.nodeId);
   const model = nodeModel(node, graph);
   const variants = Math.min(8, Math.max(1, opts.variants ?? 1));
-  const unit = estimateCostUsd(model, {
-    seconds: billedSecondsOf(node, model, graph, nodeRunsOf(projectId)),
-    option: optionKey(model.options, choiceOf(node)),
-  });
+  // A decomposition is billed per image returned: estimated on the most it may return.
+  const images = model.kind === "layers" ? (node.data.layerCount ?? DEFAULT_LAYER_COUNT) : 1;
+  const unit = round(
+    images *
+      estimateCostUsd(model, {
+        seconds: billedSecondsOf(node, model, graph, nodeRunsOf(projectId)),
+        option: optionKey(model.options, choiceOf(node)),
+      }),
+  );
   const total = round(unit * variants);
   const threshold = project.settings.confirmThresholdUsd ?? DEFAULT_CONFIRM_THRESHOLD_USD;
   return {
