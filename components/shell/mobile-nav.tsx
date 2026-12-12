@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Clapperboard, Grid2x2, LayoutGrid, Type, Upload, X } from "@/components/icons";
+import { CircleDot, NodeChain, NodeLoop, Quatrefoil, Upload, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/projects", label: "Projets", icon: LayoutGrid },
-  { href: "/brief", label: "Brief", icon: Type },
-  { href: "/storyboard", label: "Storyboard", icon: Clapperboard },
-  { href: "/canvas", label: "Canvas", icon: Grid2x2 },
+  { href: "/projects", label: "Projets", icon: Quatrefoil },
+  { href: "/brief", label: "Brief", icon: CircleDot },
+  { href: "/storyboard", label: "Storyboard", icon: NodeChain },
+  { href: "/canvas", label: "Canvas", icon: NodeLoop },
 ] as const;
 
 const HINT_KEY = "nikka-home-hint";

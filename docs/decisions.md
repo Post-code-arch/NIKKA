@@ -30,7 +30,7 @@ Décision (demande du fondateur) :
 
 Trois couches côte à côte, de la plus sombre (au fond) à la plus avancée :
 
-1. **Rail** (64 px, sur le fond `--layer-0`) : l'emblème, les trois vues en icônes (Brief, Storyboard, Canvas ; la vue ouverte dans un carré qui glisse d'une icône à l'autre, badge blanc des plans à valider), un trait, Projets ; en bas, Sur mobile. Libellés dans des bulles blanches au survol.
+1. **Rail** (64 px, sur le fond `--layer-0`) : l'emblème, les trois vues en icônes (Brief, Storyboard, Canvas : une famille d'anneaux, le point = l'idée (Brief, `CircleDot`), des plans reliés en ligne (Storyboard, `NodeChain`), des nodes reliés en boucle (Canvas, `NodeLoop`) ; la vue ouverte dans un carré qui glisse d'une icône à l'autre, badge blanc des plans à valider), un trait, Projets (`Quatrefoil` : des lobes fondus autour du point, le tout) ; en bas, Sur mobile. Libellés dans des bulles blanches au survol.
 2. **Panneau de contexte** (`--panel-w`, 280 px, `--layer-1`, coin haut gauche arrondi) : en tête, une pastille avec le nom de la vue ouverte et le bouton qui masque le panneau ; dessous, le contenu propre à la vue. Brief → le brief ; Storyboard → Plans ou Bible ; Canvas → Nodes ou Modèles. Ces sections sont des lignes avec leur compteur (`SideNav`) ; la section ouverte est **cadrée** : ligne en relief et coins de viseur (`Viewfinder`), le cadre glisse d'une ligne à l'autre. Titres de section en minuscules, discrets.
 3. **La vue** : une feuille en relief (bord, coins arrondis, ombre portée sur le panneau, `view-sheet`).
 

@@ -126,3 +126,7 @@ Lis PRD.md §2 V1.5. Implémente les exports (PDF planche, MP4 animatique via ff
 ```
 Lis PRD.md §2 V2. Propose une architecture pour les nodes de traitement (depth, masking, remplacement de personnage, relight, étalonnage) en t'appuyant sur les modèles disponibles sur Atlas. Liste les modèles candidats vérifiés avant d'écrire du code.
 ```
+
+```
+Fenêtre de génération / retouche d'image sur Nano Banana 3, branchée aussi dans le système nodal. Modèles relevés au catalogue Atlas le 2026-12-12 (à revérifier avec leur llms.txt avant d'écrire le moindre paramètre) : google/nano-banana-3/text-to-image, /edit, /reference-to-image, /upscale, /segmentation, /layer-decomposition. Une fenêtre (depuis un plan du storyboard ou une image du canvas) : prompt, références de la bible, retouche d'une prise existante, variantes. Chaque résultat est une nouvelle Take, coût affiché avant envoi, mode mock. Côté canvas : les mêmes modèles comme nodes (édition, upscale ; segmentation et décomposition en calques à comparer avec les nodes Détourer / Décomposer existants).
+```

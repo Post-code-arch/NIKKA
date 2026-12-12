@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Clapperboard, Grid2x2, LayoutGrid, LayoutPanelLeft, Smartphone, Type, type Icon } from "@/components/icons";
+import { CircleDot, LayoutPanelLeft, NodeChain, NodeLoop, Quatrefoil, Smartphone, type Icon } from "@/components/icons";
 import { MobileAccessCard } from "@/components/projects/mobile-access";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useShellStore } from "@/lib/store/shell-store";
@@ -13,9 +13,9 @@ import { Logo } from "./logo";
 
 /** The three views, one icon each in the rail. */
 const VIEWS: { href: string; label: string; icon: Icon }[] = [
-  { href: "/brief", label: "Brief", icon: Type },
-  { href: "/storyboard", label: "Storyboard", icon: Clapperboard },
-  { href: "/canvas", label: "Canvas", icon: Grid2x2 },
+  { href: "/brief", label: "Brief", icon: CircleDot },
+  { href: "/storyboard", label: "Storyboard", icon: NodeChain },
+  { href: "/canvas", label: "Canvas", icon: NodeLoop },
 ];
 
 const ITEM = 40; // px, rail button
@@ -88,7 +88,7 @@ export function AppSidebar() {
         </ul>
 
         <span aria-hidden className="my-4 h-px w-6 bg-border" />
-        <RailItem href="/projects" icon={LayoutGrid} label="Projets" active={pathname.startsWith("/projects")} />
+        <RailItem href="/projects" icon={Quatrefoil} label="Projets" active={pathname.startsWith("/projects")} />
 
         <div className="flex-1" />
         <div className="relative flex flex-col" style={{ gap: GAP }}>

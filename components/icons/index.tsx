@@ -7,7 +7,10 @@ import type { ComponentType, SVGProps } from "react";
  * - plain geometry (lines at 0/45/90°, circles, arcs);
  * - flared joints: where two strokes meet, a small concave fillet fills the
  *   angle (arrow heads melt into their shaft, the X pinches at its centre);
- * - stars with hollow sides (astroid) for anything "generated".
+ * - stars with hollow sides (astroid) for anything "generated";
+ * - the views are one family of rings: the dot is the idea (Brief), rings are
+ *   shots or nodes, linked in a line (Storyboard) or a loop (Canvas), and lobes
+ *   fused around the dot make the whole (Projects).
  * Drop-in for the lucide icons the app used (same names, className, size).
  */
 
@@ -312,6 +315,77 @@ export const FolderPlus = make(
   crossing([12, 14], [[12, 10.5], [15.5, 14], [12, 17.5], [8.5, 14]], 2.4, 0.3),
 );
 
+// --- views: one family of rings ---------------------------------------------------
+
+/** Full circle as a path (two half arcs). */
+const ring = (cx: number, cy: number, rad: number) =>
+  `M${r(cx + rad)} ${r(cy)}A${rad} ${rad} 0 1 1 ${r(cx - rad)} ${r(cy)}A${rad} ${rad} 0 1 1 ${r(cx + rad)} ${r(cy)}Z`;
+
+/** Where the circles (c1, r1) and (c2, r2) cross. */
+function circleCross(c1: P, r1: number, c2: P, r2: number): [P, P] {
+  const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]);
+  const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+  const h = Math.sqrt(r1 * r1 - a * a);
+  const ex: P = [(c2[0] - c1[0]) / d, (c2[1] - c1[1]) / d];
+  const m: P = [c1[0] + ex[0] * a, c1[1] + ex[1] * a];
+  return [
+    [m[0] - ex[1] * h, m[1] + ex[0] * h],
+    [m[0] + ex[1] * h, m[1] - ex[0] * h],
+  ];
+}
+
+/** Point `s` further along the circle (c, rad) from p: clockwise (1) or not (-1). */
+function along(c: P, rad: number, p: P, s: number, sign: 1 | -1): P {
+  const a = Math.atan2(p[1] - c[1], p[0] - c[0]) + (sign * s) / rad;
+  return [c[0] + rad * Math.cos(a), c[1] + rad * Math.sin(a)];
+}
+
+const NODE = 2.5; // radius of a shot / node ring
+
+/** Node rings joined in order by straight links, flared where a link meets a ring. */
+function nodes(points: P[], closed: boolean): { d: string; fill: string } {
+  let d = points.map((p) => ring(p[0], p[1], NODE)).join("");
+  let fill = "";
+  const n = closed ? points.length : points.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    const u = unit(a, b);
+    const s: P = [a[0] + u[0] * NODE, a[1] + u[1] * NODE];
+    const e: P = [b[0] - u[0] * NODE, b[1] - u[1] * NODE];
+    d += `M${r(s[0])} ${r(s[1])}L${r(e[0])} ${r(e[1])}`;
+    for (const [c, p, to] of [[a, s, e], [b, e, s]] as [P, P, P][]) {
+      fill += fillet(p, to, along(c, NODE, p, 1.6, 1), 1.6, 0.3) + fillet(p, to, along(c, NODE, p, 1.6, -1), 1.6, 0.3);
+    }
+  }
+  return { d, fill };
+}
+
+/** Four lobes fused in a flower; the notches between lobes are flared. */
+function quatrefoil(spread: number, rad: number): { d: string; fill: string } {
+  const lobes: P[] = [[12, 12 - spread], [12 + spread, 12], [12, 12 + spread], [12 - spread, 12]];
+  const notches = lobes.map((c, i) => {
+    const [p, q] = circleCross(c, rad, lobes[(i + 1) % 4], rad);
+    return Math.hypot(p[0] - 12, p[1] - 12) > Math.hypot(q[0] - 12, q[1] - 12) ? p : q;
+  });
+  let d = `M${r(notches[3][0])} ${r(notches[3][1])}`;
+  for (let i = 0; i < 4; i++) d += `A${rad} ${rad} 0 1 1 ${r(notches[i][0])} ${r(notches[i][1])}`;
+  const fill = notches.map((p, i) => fillet(p, along(lobes[i], rad, p, 2.2, -1), along(lobes[(i + 1) % 4], rad, p, 2.2, 1), 2.2, 0.3)).join("");
+  return { d: `${d}Z`, fill };
+}
+
+/** Brief: the idea, a dot in its ring. */
+export const CircleDot = make("CircleDot", ring(12, 12, 8.5), ring(12, 12, 2.8));
+const chain = nodes([[5.4, 18.6], [12, 12], [18.6, 5.4]], false);
+/** Storyboard: shots linked in a rising line. */
+export const NodeChain = make("NodeChain", chain.d, chain.fill);
+const loop = nodes([[12, 4.6], [19.4, 12], [12, 19.4], [4.6, 12]], true);
+/** Canvas: nodes linked in a loop. */
+export const NodeLoop = make("NodeLoop", loop.d, loop.fill);
+const flower = quatrefoil(4.5, 4.1);
+/** Projects: the whole, lobes fused around the idea. */
+export const Quatrefoil = make("Quatrefoil", flower.d, flower.fill + ring(12, 12, 2));
+
 // --- loader --------------------------------------------------------------------------
 
 const loader = arc(12, 12, 8.5, -90, 180);
@@ -324,5 +398,5 @@ export const ICONS: Record<string, Icon> = {
   Star, Sparkles, Wand2, FlaskConical, Image, ImagePlus, Film, Clapperboard, Video, Play, Pause, SkipForward, SkipBack, Type,
   Layers, SquareStack, Copy, LayoutGrid, Grid2x2, Rows3, LayoutPanelLeft, BoxSelect, Crosshair, FlipHorizontal2,
   GripVertical, MoreHorizontal, Search, Scissors, Trash2, Pencil, Library, Wallet, Lock, LockOpen, Eye, EyeOff,
-  Keyboard, FolderOpen, FolderPlus, Loader2,
+  Keyboard, FolderOpen, FolderPlus, CircleDot, NodeChain, NodeLoop, Quatrefoil, Loader2,
 };

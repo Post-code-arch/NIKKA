@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, LayoutGrid, Loader2, Play, Plus, Upload, Wallet, X } from "@/components/icons";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, Loader2, Play, Plus, Quatrefoil, Upload, Wallet, X } from "@/components/icons";
 import { IconPill, Island, Pill } from "@/components/ui/pill";
 import { formatUsd } from "@/lib/cost/estimate";
 import { inFlightCount, useProjectStore } from "@/lib/store/project-store";
@@ -87,7 +87,7 @@ function ProjectMenu({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-surface-2"
         >
-          <LayoutGrid className="size-3.5 text-muted-foreground" />
+          <Quatrefoil className="size-3.5 text-muted-foreground" />
           Gérer les projets…
         </Link>
         {current && (
