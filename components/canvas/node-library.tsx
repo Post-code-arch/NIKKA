@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, ChevronLeft, Clapperboard, Film, Image as ImageIcon, Layers, LayoutPanelLeft, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type Icon as LucideIcon } from "@/components/icons";
+import { Ban, Clapperboard, Film, Image as ImageIcon, Layers, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type Icon as LucideIcon } from "@/components/icons";
 import type { CatalogItem, ModelCaps } from "@/app/api/models/catalog/route";
 import { IconPill } from "@/components/ui/pill";
 import { NODE_ORDER, NODE_SPECS, PORT_COLOR, type NodeType } from "@/lib/graph/types";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { GROUP } from "./graph-nodes";
 import { Badges, KIND_LABEL, price } from "./model-picker";
 import { NODE_SHORTCUTS } from "./shortcuts";
+import { SidePanel, SideTabs } from "@/components/shell/side-panel";
 
 /** Drag payload: "nodeType", or "nodeType|modelId" for a model dragged from the Models tab. */
 export const NODE_MIME = "application/nikka-node";
@@ -61,36 +62,20 @@ type OnAdd = (type: NodeType, modelId?: string) => void;
  * or drag it to a spot. "Modèles": the models, click or drag one to get the
  * right node with that model already chosen; search the Atlas catalog.
  */
-export function NodeLibrary({ open, onToggle, onAdd }: { open: boolean; onToggle: () => void; onAdd: OnAdd }) {
+export function NodeLibrary({ onAdd }: { onAdd: OnAdd }) {
   const [tab, setTab] = useState<"nodes" | "models">("nodes");
   const [q, setQ] = useState("");
-  if (!open) {
-    return (
-      <IconPill aria-label="Afficher les nodes" title="Afficher les nodes et les modèles" className="pointer-events-auto absolute top-16 left-4 z-10" onClick={onToggle}>
-        <LayoutPanelLeft />
-      </IconPill>
-    );
-  }
   return (
-    <aside className="island absolute top-16 bottom-4 left-4 z-10 flex w-64 flex-col p-1.5" aria-label="Nodes et modèles">
-      <div className="flex items-center gap-1 pb-1">
-        {(["nodes", "models"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={cn("h-7 flex-1 rounded-md text-xs", tab === t ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
-            {t === "nodes" ? "Nodes" : "Modèles"}
-          </button>
-        ))}
-        <IconPill aria-label="Masquer le panneau" className="size-6 bg-transparent" onClick={onToggle}>
-          <ChevronLeft />
-        </IconPill>
-      </div>
-      <div className="mb-1 flex items-center gap-1.5 rounded-md bg-surface px-2">
+    <SidePanel label="Nodes et modèles">
+      <SideTabs
+        tabs={[
+          { id: "nodes", label: "Nodes" },
+          { id: "models", label: "Modèles" },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      <div className="m-1.5 mb-1 flex items-center gap-1.5 rounded-md bg-surface px-2">
         <Search className="size-3 text-muted-foreground" />
         <input
           value={q}
@@ -99,8 +84,8 @@ export function NodeLibrary({ open, onToggle, onAdd }: { open: boolean; onToggle
           className="h-7 min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-muted-foreground/50"
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">{tab === "nodes" ? <NodesTab q={q} onAdd={onAdd} /> : <ModelsTab q={q} onAdd={onAdd} />}</div>
-    </aside>
+      <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">{tab === "nodes" ? <NodesTab q={q} onAdd={onAdd} /> : <ModelsTab q={q} onAdd={onAdd} />}</div>
+    </SidePanel>
   );
 }
 

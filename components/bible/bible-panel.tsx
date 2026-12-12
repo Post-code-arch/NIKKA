@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, FlaskConical, Library, Plus } from "@/components/icons";
+import { FlaskConical, Library, Plus, X } from "@/components/icons";
 import { IconPill, Pill } from "@/components/ui/pill";
 import type { ReferenceTag } from "@/db/schema";
 import { TAG_COLOR_VAR, TAG_LABEL, TAG_ORDER } from "@/lib/refs/views";
 import { api } from "@/lib/store/api";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useIsMobile } from "@/lib/hooks/use-mobile";
-import { useUiStore } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
 import { ReferenceDetail } from "./reference-detail";
 import { SelectionTester } from "./selection-tester";
@@ -55,121 +54,104 @@ function NewReferenceForm({ projectId, onCreated }: { projectId: string; onCreat
   );
 }
 
-/** Left panel: the project's shared references, grouped by tag (PRD §7). */
-export function BiblePanel() {
+/**
+ * The project's shared references, grouped by tag (PRD §7): new reference,
+ * list (click: detail, drag: link in the canvas), selection tester.
+ * Shown in the storyboard's side panel (desktop) or as a sheet (phone).
+ */
+export function BibleBody({ onCollapse }: { onCollapse?: () => void }) {
   const project = useProjectStore((s) => s.project);
   const refresh = useProjectStore((s) => s.refresh);
-  const storeOpen = useUiStore((s) => s.bibleOpen);
-  const setStoreOpen = useUiStore((s) => s.setBibleOpen);
-  // Phones: closed until asked for (it would cover the whole board), as an overlay.
-  const mobile = useIsMobile();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const open = mobile ? mobileOpen : storeOpen;
-  const setOpen = mobile ? setMobileOpen : setStoreOpen;
   const [creating, setCreating] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
-
   if (!project) return null;
   const refs = project.references.filter((r) => r.scope === "bible");
 
-  if (!open) {
-    return (
-      <div className="pointer-events-auto absolute top-3 left-4 z-20">
-        <Pill onClick={() => setOpen(true)} className="island">
-          <Library /> Bible <span className="font-mono text-muted-foreground">{refs.length}</span>
-        </Pill>
-      </div>
-    );
-  }
-
   return (
     <>
-      <aside className="island pointer-events-auto absolute top-3 bottom-4 left-4 z-20 flex w-64 flex-col p-2 max-md:fixed max-md:inset-x-2 max-md:top-14 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:w-auto">
-        <div className="mb-2 flex items-center justify-between px-1">
-          <span className="flex items-center gap-1.5 text-xs font-medium">
-            <Library className="size-3.5" /> Bible
-          </span>
-          <div className="flex gap-1">
-            <IconPill aria-label="Nouvelle référence" className="size-7" onClick={() => setCreating((c) => !c)}>
-              <Plus />
+      <div className="mb-2 flex items-center justify-between px-1">
+        <span className="flex items-center gap-1.5 text-xs font-medium">
+          <Library className="size-3.5" /> Bible <span className="font-mono text-muted-foreground">{refs.length}</span>
+        </span>
+        <div className="flex gap-1">
+          <IconPill aria-label="Nouvelle référence" className="size-7" onClick={() => setCreating((c) => !c)}>
+            <Plus />
+          </IconPill>
+          {onCollapse && (
+            <IconPill aria-label="Fermer" className="size-7 bg-transparent" onClick={onCollapse}>
+              <X />
             </IconPill>
-            <IconPill aria-label="Replier" className="size-7 bg-transparent" onClick={() => setOpen(false)}>
-              <ChevronLeft />
-            </IconPill>
-          </div>
-        </div>
-
-        {creating && (
-          <NewReferenceForm
-            projectId={project.id}
-            onCreated={(id) => {
-              setCreating(false);
-              void refresh();
-              setDetailId(id);
-            }}
-          />
-        )}
-
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {refs.length === 0 && !creating && (
-            <p className="px-1 py-2 text-[11px] leading-relaxed text-muted-foreground">
-              Aucune référence. Ajoute tes personnages, lieux, objets et looks avec +.
-            </p>
           )}
-          {TAG_ORDER.map((tag) => {
-            const group = refs.filter((r) => r.tag === tag);
-            if (group.length === 0) return null;
-            return (
-              <section key={tag} className="mb-3">
-                <h3 className="mb-1 flex items-center gap-1.5 px-1 text-[10px] tracking-wide text-muted-foreground uppercase">
-                  <span className="size-1.5 rounded-full" style={{ background: TAG_COLOR_VAR[tag] }} />
-                  {TAG_LABEL[tag]}
-                </h3>
-                {group.map((r) => {
-                  const views = r.variants.flatMap((v) => v.views);
-                  return (
-                    <button
-                      key={r.id}
-                      type="button"
-                      draggable
-                      title="Glisse sur un plan du Canvas pour la brancher"
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("application/nikka-ref", r.id);
-                        e.dataTransfer.effectAllowed = "link";
-                      }}
-                      onClick={() => setDetailId(r.id)}
-                      className="mb-1 flex w-full items-center gap-2 rounded-md p-1 text-left hover:bg-surface-2"
-                    >
-                      {views[0] ? (
-                        <Thumb assetId={views[0].assetId} className="size-9 shrink-0" />
-                      ) : (
-                        <span
-                          className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 text-[11px]"
-                          style={{ color: TAG_COLOR_VAR[tag] }}
-                        >
-                          {r.name.slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs">{r.name}</span>
-                        <span className="block truncate text-[10px] text-muted-foreground">
-                          {r.variants.length > 1 ? `${r.variants.length} variantes · ` : ""}
-                          {views.length} vue{views.length > 1 ? "s" : ""}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </section>
-            );
-          })}
         </div>
+      </div>
 
-        <Pill className={cn("mt-1 justify-center", refs.length === 0 && "opacity-50")} disabled={refs.length === 0} onClick={() => setTesting(true)}>
-          <FlaskConical /> Tester la sélection
-        </Pill>
-      </aside>
+      {creating && (
+        <NewReferenceForm
+          projectId={project.id}
+          onCreated={(id) => {
+            setCreating(false);
+            void refresh();
+            setDetailId(id);
+          }}
+        />
+      )}
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {refs.length === 0 && !creating && (
+          <p className="px-1 py-2 text-[11px] leading-relaxed text-muted-foreground">
+            Aucune référence. Ajoute tes personnages, lieux, objets et looks avec +.
+          </p>
+        )}
+        {TAG_ORDER.map((tag) => {
+          const group = refs.filter((r) => r.tag === tag);
+          if (group.length === 0) return null;
+          return (
+            <section key={tag} className="mb-3">
+              <h3 className="mb-1 flex items-center gap-1.5 px-1 text-[10px] tracking-wide text-muted-foreground uppercase">
+                <span className="size-1.5 rounded-full" style={{ background: TAG_COLOR_VAR[tag] }} />
+                {TAG_LABEL[tag]}
+              </h3>
+              {group.map((r) => {
+                const views = r.variants.flatMap((v) => v.views);
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    draggable
+                    title="Glisse sur un plan du Canvas pour la brancher"
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("application/nikka-ref", r.id);
+                      e.dataTransfer.effectAllowed = "link";
+                    }}
+                    onClick={() => setDetailId(r.id)}
+                    className="mb-1 flex w-full items-center gap-2 rounded-md p-1 text-left hover:bg-surface-2"
+                  >
+                    {views[0] ? (
+                      <Thumb assetId={views[0].assetId} className="size-9 shrink-0" />
+                    ) : (
+                      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 text-[11px]" style={{ color: TAG_COLOR_VAR[tag] }}>
+                        {r.name.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs">{r.name}</span>
+                      <span className="block truncate text-[10px] text-muted-foreground">
+                        {r.variants.length > 1 ? `${r.variants.length} variantes · ` : ""}
+                        {views.length} vue{views.length > 1 ? "s" : ""}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </section>
+          );
+        })}
+      </div>
+
+      <Pill className={cn("mt-1 justify-center", refs.length === 0 && "opacity-50")} disabled={refs.length === 0} onClick={() => setTesting(true)}>
+        <FlaskConical /> Tester la sélection
+      </Pill>
 
       {detailId && (
         <ReferenceDetail
@@ -183,5 +165,28 @@ export function BiblePanel() {
       )}
       {testing && <SelectionTester refs={refs} onClose={() => setTesting(false)} />}
     </>
+  );
+}
+
+/** Phones only: a "Bible" button that opens the bible as a full-screen sheet (desktop: the side panel). */
+export function BiblePanel() {
+  const project = useProjectStore((s) => s.project);
+  const mobile = useIsMobile();
+  const [open, setOpen] = useState(false);
+  if (!project || !mobile) return null;
+  const count = project.references.filter((r) => r.scope === "bible").length;
+  if (!open) {
+    return (
+      <div className="pointer-events-auto absolute top-3 left-4 z-20">
+        <Pill onClick={() => setOpen(true)} className="island">
+          <Library /> Bible <span className="font-mono text-muted-foreground">{count}</span>
+        </Pill>
+      </div>
+    );
+  }
+  return (
+    <aside className="island pointer-events-auto fixed inset-x-2 top-14 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex flex-col p-2" aria-label="Bible">
+      <BibleBody onCollapse={() => setOpen(false)} />
+    </aside>
   );
 }

@@ -284,7 +284,7 @@ export function Board() {
       <div
         className={cn(
           "relative flex-1 overflow-y-auto pt-4 pb-48",
-          mobile ? "px-3 pt-14" : ui.bibleOpen ? "pl-[304px]" : "pl-8 pt-14",
+          mobile ? "px-3 pt-14" : "pl-8",
           !mobile && (inspectorOpen ? "pr-[372px]" : "pr-8"),
         )}
       >

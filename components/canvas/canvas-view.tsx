@@ -37,7 +37,6 @@ import type { ProjectTree } from "@/lib/projects/queries";
 import { api } from "@/lib/store/api";
 import { useModels } from "@/lib/store/models";
 import { useProjectStore } from "@/lib/store/project-store";
-import { useUiStore } from "@/lib/store/ui-store";
 import { GraphContext, NodePalette, graphNodeTypes } from "./graph-nodes";
 import { NODE_MIME, NodeLibrary } from "./node-library";
 import { CANVAS_SHORTCUTS, NODE_BY_KEY } from "./shortcuts";
@@ -141,8 +140,8 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
   const [composeId, setComposeId] = useState<string | null>(null);
   /** Last mouse position over the canvas: keyboard-created nodes appear there. */
   const pointer = useRef<{ x: number; y: number } | null>(null);
-  const panelOpen = useUiStore((s) => s.nodePanelOpen);
-  const setPanelOpen = useUiStore((s) => s.setNodePanelOpen);
+  // The node library is a permanent side panel beside the canvas (no overlap to leave room for).
+  const panelOpen = false;
   const FIT = fitOptions(panelOpen);
   /** Right-button drag: selection box (wrapper coordinates). */
   const [box, setBox] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -581,9 +580,11 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
 
   return (
     <GraphContext.Provider value={ctx}>
+      <div className="flex min-h-0 min-w-0 flex-1">
+      {!mobile && <NodeLibrary onAdd={(type, modelId) => addFromLibrary(type, undefined, undefined, modelId)} />}
       <div
         ref={wrapper}
-        className="relative flex-1"
+        className="relative min-w-0 flex-1"
         onDoubleClick={(e) => {
           if ((e.target as HTMLElement).classList.contains("react-flow__pane")) openPalette(e.clientX, e.clientY);
         }}
@@ -682,7 +683,7 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
           </Pill>
         </div>
 
-        {!mobile && <NodeLibrary open={panelOpen} onToggle={() => setPanelOpen(!panelOpen)} onAdd={(type, modelId) => addFromLibrary(type, undefined, undefined, modelId)} />}
+
 
         {box && (
           <div
@@ -810,6 +811,7 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
           />
         )}
         {dialog}
+      </div>
       </div>
     </GraphContext.Provider>
   );

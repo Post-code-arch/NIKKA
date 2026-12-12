@@ -11,8 +11,9 @@ export function CornerStats({
   return (
     <dl
       className={cn(
-        "pointer-events-none fixed bottom-4 z-10 grid grid-cols-[auto_auto] gap-x-1.5 font-mono text-[10px] leading-4 text-muted-foreground",
-        side === "left" ? "left-4" : "right-4",
+        "pointer-events-none fixed bottom-4 z-10 grid grid-cols-[auto_auto] gap-x-1.5 font-mono text-[10px] leading-4 text-muted-foreground max-md:hidden",
+        // Left: beside the permanent side panel, not over it.
+        side === "left" ? "left-[336px]" : "right-4",
       )}
     >
       {items.map(([k, v]) => (

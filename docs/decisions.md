@@ -25,3 +25,8 @@ Décision (demande du fondateur) :
 - Les résultats du canvas (`node_runs`) **restent dans le canvas**. Le bouton **« Envoyer au plan »** en fait une prise du storyboard (le coût reste compté une seule fois, sur le résultat).
 - Le canvas peut **lire** le storyboard et la bible : node « Prise du plan » (prise retenue), « Prompt du plan » (descripteurs + action + caméra), références de la bible.
 - Les **recettes** deviennent des **modèles insérables** dans le canvas, modifiables ensuite.
+
+## Panneau latéral permanent (règle de design, ordinateur)
+
+Chaque vue de travail a le même panneau à gauche, collé au bord et sur toute la hauteur sous la barre du haut, toujours ouvert (à la Weave) : composant `SidePanel` (`components/shell/side-panel.tsx`, 320 px, style `side-panel`), onglets `SideTabs` si besoin. Contenu par vue : **Brief** → le brief (texte, images, LLM, analyse) ; **Canvas** → nodes et modèles ; **Storyboard** → Plans (sommaire des séquences et plans, clic = aller au plan et ouvrir sa fiche) et Bible. Le contenu principal commence à droite du panneau, jamais dessous. Sur téléphone : pas de panneau (le brief s'empile en carte, la bible s'ouvre en feuille).
+

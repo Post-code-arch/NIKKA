@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "@/components/icons";
 import { BriefImages, entityOfImage } from "./brief-images";
 import { LlmPicker } from "./llm-picker";
+import { SidePanel } from "@/components/shell/side-panel";
 import { ProductionPanel } from "@/components/production/production-panel";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
@@ -201,9 +202,9 @@ function Digester({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 gap-4 px-4 pt-3 pb-4 max-md:flex-col max-md:gap-3 max-md:overflow-y-auto max-md:px-3">
+    <div className="flex min-h-0 flex-1 max-md:flex-col max-md:gap-3 max-md:overflow-y-auto max-md:px-3 max-md:pt-3 max-md:pb-4">
       {/* Brief + gauge */}
-      <aside className="island flex w-[360px] shrink-0 flex-col gap-3 overflow-y-auto p-4 max-md:w-full max-md:overflow-visible max-md:p-3">
+      <SidePanel label="Brief" mobile="card" className="gap-3 overflow-y-auto p-4 max-md:overflow-visible max-md:p-3">
         <div>
           <h1 className="text-sm font-medium">Brief</h1>
           <p className="text-[11px] text-muted-foreground">Colle ton brief : une phrase, un concept ou un découpage complet.</p>
@@ -276,10 +277,10 @@ function Digester({ projectId }: { projectId: string }) {
           </div>
         )}
         {error && <p className="rounded-md bg-destructive/10 p-2 text-[11px] text-destructive">{error}</p>}
-      </aside>
+      </SidePanel>
 
       {/* Levels */}
-      <div className="min-w-0 flex-1 space-y-3 overflow-y-auto pr-1 max-md:flex-none max-md:overflow-visible max-md:pr-0">
+      <div className="min-w-0 flex-1 space-y-3 overflow-y-auto px-4 pt-3 pb-4 max-md:flex-none max-md:overflow-visible max-md:p-0">
         {state.diagnosis && (
           <NextStep
             production={
