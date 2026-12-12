@@ -108,15 +108,15 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 - **Filtres** par statut, personnage, lieu (le glisser-déposer est désactivé pendant un filtre).
 - **Animatique** d'une séquence : enchaîne les prises retenues aux durées des plans (vidéo, ou image fixe avec zoom lent, ou texte de l'action si pas d'image). Espace = pause, Échap = fermer.
 
-### Panneau latéral (ordinateur)
+### Sidebar (ordinateur)
 
-Même panneau permanent à gauche dans chaque vue : **Brief** (le brief), **Canvas** (nodes et modèles), **Storyboard** (onglet Plans : le sommaire, un clic amène au plan et ouvre sa fiche ; onglet Bible : les références).
+À gauche, sur toute la hauteur : le **menu** (Projets, Brief, Storyboard, Canvas), puis le contenu de la vue ouverte : **Brief** (le brief), **Storyboard** (Plans : le sommaire, un clic amène au plan ; ou Bible : les références), **Canvas** (Nodes ou Modèles). Plans/Bible et Nodes/Modèles se choisissent sous la vue, dans le menu. En bas, **Autre** → **Sur mobile** (l'adresse et le QR code pour le téléphone). Le double chevron en haut réduit la sidebar en barre d'icônes (libellés au survol).
 
 ### Sur téléphone
 
 NIKKA tourne sur le Mac ; le téléphone l'ouvre par le Wi-Fi, sans rien faire sur le Mac (NIKKA doit juste y être lancé). Une seule fois, sur l'iPhone : tape **`http://nikka.local:3000`** dans Safari, puis **Partager → Sur l'écran d'accueil** (un rappel s'affiche en bas de l'écran). Ensuite NIKKA s'ouvre depuis son icône, en plein écran, comme une app (sur le storyboard du dernier projet ouvert).
 
-`nikka.local` est annoncé sur le Wi-Fi par NIKKA lui-même (Bonjour, `dns-sd` intégré à macOS) et suit l'IP du Mac quand le routeur la change. `NIKKA_BONJOUR=0` le désactive. Si un réseau bloque Bonjour, onglet **Projets** → **Sur mobile** (sur le Mac) donne l'adresse IP et son QR code (à rescanner si l'IP change). Pas de code d'accès : tout appareil du même Wi-Fi peut ouvrir NIKKA et lancer des générations (le plafond et le budget par projet restent actifs). Si le pare-feu de macOS est activé, il demande une fois d'autoriser les connexions entrantes pour « node ».
+`nikka.local` est annoncé sur le Wi-Fi par NIKKA lui-même (Bonjour, `dns-sd` intégré à macOS) et suit l'IP du Mac quand le routeur la change. `NIKKA_BONJOUR=0` le désactive. Si un réseau bloque Bonjour, **Sur mobile** en bas de la sidebar (sur le Mac) donne l'adresse IP et son QR code (à rescanner si l'IP change). Pas de code d'accès : tout appareil du même Wi-Fi peut ouvrir NIKKA et lancer des générations (le plafond et le budget par projet restent actifs). Si le pare-feu de macOS est activé, il demande une fois d'autoriser les connexions entrantes pour « node ».
 
 Sur téléphone : barre d'onglets en bas (Projets, Brief, Storyboard, Canvas). Brief en une colonne (photos depuis la pellicule ou l'appareil photo). Storyboard en liste verticale : bible et fiche d'un plan en plein écran, lancement des images clés et animations, animatique. Canvas en lecture (déplacer, zoomer) : son édition se fait sur ordinateur.
 

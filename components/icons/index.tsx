@@ -179,6 +179,12 @@ export const ChevronLeft = make("ChevronLeft", "M15 5L8 12L15 19", fillet([8, 12
 export const ChevronRight = rotated("ChevronRight", ChevronLeft, 180);
 export const ChevronDown = rotated("ChevronDown", ChevronLeft, -90);
 export const ChevronUp = rotated("ChevronUp", ChevronLeft, 90);
+export const ChevronsLeft = make(
+  "ChevronsLeft",
+  "M12 5.5L6 12L12 18.5 M19 5.5L13 12L19 18.5",
+  fillet([6, 12], [12, 5.5], [12, 18.5], 3.6, 0.3) + fillet([13, 12], [19, 5.5], [19, 18.5], 3.6, 0.3),
+);
+export const ChevronsRight = rotated("ChevronsRight", ChevronsLeft, 180);
 
 const dl = head([12, 15], [0, 1], 6);
 export const Download = make("Download", `M12 3V15${dl.d}M3.5 20.5H20.5`, dl.fill);
@@ -235,6 +241,7 @@ export const ImagePlus = make(
 );
 export const Film = make("Film", "M3.5 3.5H20.5V20.5H3.5Z M7.5 3.5V20.5M16.5 3.5V20.5 M3.5 8H7.5M3.5 12H7.5M3.5 16H7.5 M16.5 8H20.5M16.5 12H20.5M16.5 16H20.5");
 export const Clapperboard = make("Clapperboard", "M3.5 10H20.5V20.5H3.5Z M3.5 10L4.7 4.5H20.5L19.3 10 M10 4.5L8.8 10M15.5 4.5L14.3 10");
+export const Smartphone = make("Smartphone", "M6.5 2.5H17.5V21.5H6.5Z M10 18H14");
 export const Video = make("Video", "M2.5 6.5H15.5V17.5H2.5Z M15.5 10.5L21.5 7V17L15.5 13.5", fillet([15.5, 10.5], [15.5, 6.5], [21.5, 7], 2.8, 0.3) + fillet([15.5, 13.5], [15.5, 17.5], [21.5, 17], 2.8, 0.3));
 export const Play = make("Play", "", "M6.5 4L20 12L6.5 20Z");
 export const Pause = make("Pause", "", "M6 4.5H10V19.5H6Z M14 4.5H18V19.5H14Z");
@@ -313,7 +320,7 @@ export const Loader2 = make("Loader2", loader.d);
 /** Every icon by name (specimen sheet, tests). */
 export const ICONS: Record<string, Icon> = {
   ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowRightToLine, ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
-  Download, Upload, RotateCcw, RefreshCw, X, Plus, Minus, Check, Asterisk, Ban, AlertCircle, AlertTriangle,
+  ChevronsLeft, ChevronsRight, Smartphone, Download, Upload, RotateCcw, RefreshCw, X, Plus, Minus, Check, Asterisk, Ban, AlertCircle, AlertTriangle,
   Star, Sparkles, Wand2, FlaskConical, Image, ImagePlus, Film, Clapperboard, Video, Play, Pause, SkipForward, SkipBack, Type,
   Layers, SquareStack, Copy, LayoutGrid, Grid2x2, Rows3, LayoutPanelLeft, BoxSelect, Crosshair, FlipHorizontal2,
   GripVertical, MoreHorizontal, Search, Scissors, Trash2, Pencil, Library, Wallet, Lock, LockOpen, Eye, EyeOff,

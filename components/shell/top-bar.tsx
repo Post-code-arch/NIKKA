@@ -1,21 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, LayoutGrid, Loader2, Play, Plus, Upload, Wallet, X } from "@/components/icons";
-import { IconPill, Island, Pill, pillClass } from "@/components/ui/pill";
+import { IconPill, Island, Pill } from "@/components/ui/pill";
 import { formatUsd } from "@/lib/cost/estimate";
 import { inFlightCount, useProjectStore } from "@/lib/store/project-store";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
-
-const VIEWS = [
-  { href: "/projects", label: "Projets" },
-  { href: "/brief", label: "Brief" },
-  { href: "/canvas", label: "Canvas" },
-  { href: "/storyboard", label: "Storyboard" },
-] as const;
 
 function ProjectMenu({ onClose }: { onClose: () => void }) {
   const { projects, currentProjectId, selectProject, createProject, loadProjects } = useProjectStore();
@@ -131,7 +123,6 @@ function ProjectMenu({ onClose }: { onClose: () => void }) {
 }
 
 export function TopBar() {
-  const pathname = usePathname();
   const { projects, currentProjectId, project, selectProject } = useProjectStore();
   const pending = useProjectStore((s) => inFlightCount(s.project));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -148,24 +139,11 @@ export function TopBar() {
 
   return (
     <header className="pointer-events-none relative z-40 grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-4 px-4 pt-4 max-md:flex max-md:items-center max-md:gap-2 max-md:px-3 max-md:pt-3">
+      {/* Phone only: on desktop the emblem and the views are in the sidebar. */}
       <div className="pointer-events-auto flex items-center gap-3">
-        <Link
-          href="/storyboard"
-          className="relative grid size-10 place-items-center"
-          title={`NIKKA · version ${process.env.NEXT_PUBLIC_NIKKA_VERSION ?? "dev"}`}
-        >
+        <Link href="/storyboard" className="grid size-10 place-items-center md:hidden" title={`NIKKA · version ${process.env.NEXT_PUBLIC_NIKKA_VERSION ?? "dev"}`}>
           <Logo />
-          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 font-mono text-[8px] whitespace-nowrap text-muted-foreground/60 max-md:hidden">
-            {process.env.NEXT_PUBLIC_NIKKA_VERSION?.split(" · ")[0]}
-          </span>
         </Link>
-        <Island className="max-md:hidden">
-          {VIEWS.map((v) => (
-            <Link key={v.href} href={v.href} className={pillClass(pathname.startsWith(v.href))}>
-              {v.label}
-            </Link>
-          ))}
-        </Island>
       </div>
 
       <div className="pointer-events-auto relative flex flex-col items-center gap-3 max-md:min-w-0 max-md:flex-1 max-md:items-stretch">

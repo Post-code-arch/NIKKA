@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils";
 import { GROUP } from "./graph-nodes";
 import { Badges, KIND_LABEL, price } from "./model-picker";
 import { NODE_SHORTCUTS } from "./shortcuts";
-import { SidePanel, SideTabs } from "@/components/shell/side-panel";
+import { SidePanel } from "@/components/shell/side-panel";
+import { useUiStore } from "@/lib/store/ui-store";
 
 /** Drag payload: "nodeType", or "nodeType|modelId" for a model dragged from the Models tab. */
 export const NODE_MIME = "application/nikka-node";
@@ -63,28 +64,21 @@ type OnAdd = (type: NodeType, modelId?: string) => void;
  * right node with that model already chosen; search the Atlas catalog.
  */
 export function NodeLibrary({ onAdd }: { onAdd: OnAdd }) {
-  const [tab, setTab] = useState<"nodes" | "models">("nodes");
+  // Nodes or models: picked under « Canvas » in the sidebar menu.
+  const tab = useUiStore((s) => s.canvasTab);
   const [q, setQ] = useState("");
   return (
-    <SidePanel label="Nodes et modèles">
-      <SideTabs
-        tabs={[
-          { id: "nodes", label: "Nodes" },
-          { id: "models", label: "Modèles" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      <div className="m-1.5 mb-1 flex items-center gap-1.5 rounded-md bg-surface px-2">
+    <SidePanel label={tab === "nodes" ? "Nodes" : "Modèles"} className="pt-3">
+      <div className="mx-3 mb-1 flex items-center gap-1.5 rounded-lg bg-surface-2/60 px-2.5">
         <Search className="size-3 text-muted-foreground" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={tab === "nodes" ? "Chercher un node…" : "Chercher un modèle…"}
-          className="h-7 min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-muted-foreground/50"
+          className="h-8 min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-muted-foreground/50"
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">{tab === "nodes" ? <NodesTab q={q} onAdd={onAdd} /> : <ModelsTab q={q} onAdd={onAdd} />}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">{tab === "nodes" ? <NodesTab q={q} onAdd={onAdd} /> : <ModelsTab q={q} onAdd={onAdd} />}</div>
     </SidePanel>
   );
 }

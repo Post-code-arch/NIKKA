@@ -8,6 +8,14 @@ export type StoryboardFilters = { status?: ShotStatus; characterId?: string; loc
 
 /** Per-viewer UI state (local only). */
 export const useUiStore = create<{
+  /** Desktop sidebar reduced to a rail of icons. */
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  /** What the sidebar shows under the menu, per view. */
+  storyboardTab: "plans" | "bible";
+  setStoryboardTab: (t: "plans" | "bible") => void;
+  canvasTab: "nodes" | "models";
+  setCanvasTab: (t: "nodes" | "models") => void;
   bibleOpen: boolean;
   setBibleOpen: (open: boolean) => void;
   /** Canvas: the node library panel on the left. */
@@ -27,6 +35,12 @@ export const useUiStore = create<{
 }>()(
   persist(
     (set) => ({
+      sidebarCollapsed: false,
+      setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+      storyboardTab: "plans",
+      setStoryboardTab: (storyboardTab) => set({ storyboardTab }),
+      canvasTab: "nodes",
+      setCanvasTab: (canvasTab) => set({ canvasTab }),
       bibleOpen: true,
       setBibleOpen: (bibleOpen) => set({ bibleOpen }),
       nodePanelOpen: true,
@@ -41,6 +55,16 @@ export const useUiStore = create<{
       togglePicked: (id) => set((s) => ({ picked: s.picked.includes(id) ? s.picked.filter((x) => x !== id) : [...s.picked, id] })),
       setPicked: (picked) => set({ picked }),
     }),
-    { name: "nikka-ui", partialize: (s) => ({ bibleOpen: s.bibleOpen, storyboardView: s.storyboardView, nodePanelOpen: s.nodePanelOpen }) },
+    {
+      name: "nikka-ui",
+      partialize: (s) => ({
+        bibleOpen: s.bibleOpen,
+        storyboardView: s.storyboardView,
+        nodePanelOpen: s.nodePanelOpen,
+        sidebarCollapsed: s.sidebarCollapsed,
+        storyboardTab: s.storyboardTab,
+        canvasTab: s.canvasTab,
+      }),
+    },
   ),
 );

@@ -26,7 +26,10 @@ Décision (demande du fondateur) :
 - Le canvas peut **lire** le storyboard et la bible : node « Prise du plan » (prise retenue), « Prompt du plan » (descripteurs + action + caméra), références de la bible.
 - Les **recettes** deviennent des **modèles insérables** dans le canvas, modifiables ensuite.
 
-## Panneau latéral permanent (règle de design, ordinateur)
+## Sidebar (règle de design, ordinateur)
 
-Chaque vue de travail a le même panneau à gauche, collé au bord et sur toute la hauteur sous la barre du haut, toujours ouvert (à la Weave) : composant `SidePanel` (`components/shell/side-panel.tsx`, 320 px, style `side-panel`), onglets `SideTabs` si besoin. Contenu par vue : **Brief** → le brief (texte, images, LLM, analyse) ; **Canvas** → nodes et modèles ; **Storyboard** → Plans (sommaire des séquences et plans, clic = aller au plan et ouvrir sa fiche) et Bible. Le contenu principal commence à droite du panneau, jamais dessous. Sur téléphone : pas de panneau (le brief s'empile en carte, la bible s'ouvre en feuille).
+Une seule sidebar à gauche, collée au bord sur toute la hauteur (`AppSidebar`, `components/shell/app-sidebar.tsx`, style `side-panel`, 320 px ; réduite : 76 px, largeur exposée en `--sidebar-w`). De haut en bas : en-tête (emblème, NIKKA, version, « réduire »), section **Menu** (Projets, Brief, Storyboard, Canvas : les vues, qui ne sont plus dans la barre du haut ; la vue ouverte est en pastille et déplie ses sections à pastilles de couleur), puis le contenu propre à la vue ouverte, puis section **Autre** (Sur mobile). Badge blanc : plans à valider sur Storyboard.
 
+Contenu par vue, écrit dans un `SidePanel` qui l'envoie dans la sidebar par un portail (l'état reste dans la vue) : **Brief** → le brief (texte, images, LLM, analyse) ; **Canvas** → Nodes ou Modèles ; **Storyboard** → Plans (sommaire des séquences et plans, clic = aller au plan) ou Bible. Le choix Nodes/Modèles et Plans/Bible se fait dans le menu, sous la vue.
+
+Réduite, la sidebar devient une barre d'icônes : libellés dans des bulles blanches au survol, sections en pastilles, contenu de la vue masqué (préférence retenue). Sur téléphone : pas de sidebar (barre d'onglets en bas ; le brief s'empile en carte, la bible s'ouvre en feuille).

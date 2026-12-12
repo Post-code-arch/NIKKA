@@ -130,12 +130,24 @@ body {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
 }
 
-/* Permanent side panel (desktop): flush with the left edge, full height under the top bar. */
+/* Desktop sidebar: flush with the left edge, full height (menu + the open view's content). */
 @utility side-panel {
   background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border-top: 1px solid var(--border);
   border-right: 1px solid var(--border);
   backdrop-filter: blur(12px);
+}
+
+/* Sidebar width, for what sits beside it (0 on phones: no sidebar). */
+:root {
+  --sidebar-w: 0px;
+}
+@media (min-width: 768px) {
+  :root {
+    --sidebar-w: 320px;
+  }
+  :root[data-sidebar="collapsed"] {
+    --sidebar-w: 76px;
+  }
 }
 
 /* React Flow: neutralize defaults, our nodes draw themselves */

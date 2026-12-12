@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { BibleBody } from "@/components/bible/bible-panel";
 import { Thumb } from "@/components/bible/view-thumb";
-import { SidePanel, SideTabs } from "@/components/shell/side-panel";
+import { SideLabel, SidePanel } from "@/components/shell/side-panel";
 import type { ShotStatus } from "@/db/schema";
 import type { ProjectTree } from "@/lib/projects/queries";
 import { useProjectStore } from "@/lib/store/project-store";
@@ -19,23 +18,28 @@ const STATUS_COLOR: Record<ShotStatus, string> = {
   approved: "var(--origin-validated)",
 };
 
-/** Storyboard's permanent side panel (desktop): the bible, and the plan list to move around a long storyboard. */
+/**
+ * Storyboard's part of the sidebar (desktop): the plan list to move around a long
+ * storyboard, or the bible (picked under « Storyboard » in the sidebar menu).
+ */
 export function StoryboardSide() {
   const project = useProjectStore((s) => s.project);
-  const [tab, setTab] = useState<"bible" | "plans">("plans");
+  const tab = useUiStore((s) => s.storyboardTab);
   if (!project) return null;
-  const shots = project.sequences.reduce((n, s) => n + s.shots.length, 0);
+  const seconds = project.sequences.reduce((n, s) => n + s.shots.reduce((m, sh) => m + sh.durationSec, 0), 0);
   return (
-    <SidePanel label="Bible et plans">
-      <SideTabs
-        tabs={[
-          { id: "plans", label: `Plans · ${shots}` },
-          { id: "bible", label: `Bible · ${project.references.filter((r) => r.scope === "bible").length}` },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      <div className="flex min-h-0 flex-1 flex-col p-2">{tab === "bible" ? <BibleBody /> : <PlanList project={project} />}</div>
+    <SidePanel label={tab === "bible" ? "Bible" : "Plans"} className="px-3 pt-4 pb-2">
+      {tab === "bible" ? (
+        <BibleBody />
+      ) : (
+        <>
+          <SideLabel className="flex items-baseline justify-between">
+            <span>Plans</span>
+            <span className="font-mono tracking-normal normal-case">{Math.round(seconds)} s</span>
+          </SideLabel>
+          <PlanList project={project} />
+        </>
+      )}
     </SidePanel>
   );
 }

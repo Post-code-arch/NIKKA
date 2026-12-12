@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Download, FolderOpen, Loader2, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, Wallet } from "@/components/icons";
 import { Logo } from "@/components/shell/logo";
-import { MobileAccess } from "./mobile-access";
 import { Button } from "@/components/ui/button";
 import { IconPill, Pill } from "@/components/ui/pill";
 import { formatUsd } from "@/lib/cost/estimate";
@@ -109,7 +108,6 @@ export function ProjectsView() {
             <option value="recent">Récents d&apos;abord</option>
             <option value="name">Par nom</option>
           </select>
-          <MobileAccess />
           <label className={cn("flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-surface px-3 text-xs hover:bg-surface-2", busy === "import" && "opacity-60")}>
             {busy === "import" ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />} Importer
             <input
@@ -265,7 +263,7 @@ function ProjectCardView({
               <MoreHorizontal />
             </IconPill>
             {menu && (
-              <div className="island absolute top-8 right-0 z-30 w-52 p-1 text-xs" role="menu">
+              <div className="island absolute top-8 right-0 z-30 w-52 p-1 text-xs" style={{ background: "var(--surface)" }} role="menu">
                 {[
                   { icon: <FolderOpen />, label: "Ouvrir", act: onOpen },
                   { icon: <Pencil />, label: "Renommer", act: () => setRenaming(true) },

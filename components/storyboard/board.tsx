@@ -460,7 +460,7 @@ export function Board() {
 
       {/* Multiple selection → batch generation */}
       {picked.length > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center max-md:bottom-24">
+        <div className="pointer-events-none fixed right-0 bottom-5 left-[var(--sidebar-w)] z-30 flex justify-center max-md:bottom-24">
           <Island className="pointer-events-auto">
             <span className="px-2 text-xs">
               {picked.length} plan{picked.length > 1 ? "s" : ""} sélectionné{picked.length > 1 ? "s" : ""}

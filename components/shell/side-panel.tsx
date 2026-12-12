@@ -1,15 +1,17 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
+import { useShellStore } from "@/lib/store/shell-store";
 import { cn } from "@/lib/utils";
 
 /**
- * Design rule (desktop): every working view has the same permanent side panel,
- * flush with the left edge and full height under the top bar, always open.
- * Brief: the brief. Canvas: nodes and models. Storyboard: bible and plan list.
+ * Design rule (desktop): one full-height sidebar on the left, the app's menu at the
+ * top and, under it, the open view's own content. Brief: the brief. Canvas: nodes
+ * and models. Storyboard: plans or bible. A view writes that content in a
+ * SidePanel, which lands in the sidebar (its state stays in the view).
  * Phones: hidden ("hidden"), or shown as a card in the page flow ("card").
  */
-export const SIDE_PANEL_WIDTH = 320;
-
 export function SidePanel({
   label,
   mobile = "hidden",
@@ -21,36 +23,25 @@ export function SidePanel({
   className?: string;
   children: React.ReactNode;
 }) {
-  return (
-    <aside
-      aria-label={label}
-      className={cn(
-        "side-panel flex min-h-0 w-[320px] shrink-0 flex-col",
-        mobile === "hidden" ? "max-md:hidden" : "max-md:island max-md:w-full max-md:shrink max-md:border",
-        className,
-      )}
-    >
+  const isMobile = useIsMobile();
+  const slot = useShellStore((s) => s.slot);
+  if (isMobile) {
+    return mobile === "card" ? (
+      <aside aria-label={label} className={cn("island flex w-full flex-col border", className)}>
+        {children}
+      </aside>
+    ) : null;
+  }
+  if (!slot) return null;
+  return createPortal(
+    <section aria-label={label} className={cn("flex min-h-0 flex-1 flex-col", className)}>
       {children}
-    </aside>
+    </section>,
+    slot,
   );
 }
 
-/** Tabs at the top of the side panel. */
-export function SideTabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void }) {
-  return (
-    <div className="flex items-center gap-1 border-b p-1.5" role="tablist">
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="tab"
-          aria-selected={value === t.id}
-          onClick={() => onChange(t.id)}
-          className={cn("h-7 flex-1 rounded-md text-xs", value === t.id ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
+/** Section title inside the sidebar, in the menu's style (small capitals). */
+export function SideLabel({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("px-3 pb-2 text-[10px] tracking-[0.16em] text-muted-foreground/70 uppercase", className)}>{children}</div>;
 }
