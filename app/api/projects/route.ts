@@ -3,8 +3,11 @@ import { getDb, schema } from "@/db";
 import { handle, json, parseBody } from "@/lib/api/http";
 import { ProjectCreate } from "@/lib/api/inputs";
 import { DEFAULT_CONFIRM_THRESHOLD_USD } from "@/lib/cost/estimate";
+import { projectCards } from "@/lib/projects/summary";
 
-export const GET = handle(async () => {
+/** The project list; ?details=1 adds counts, spend, budget and a cover image (Projects screen). */
+export const GET = handle(async (req: Request) => {
+  if (new URL(req.url).searchParams.get("details")) return json(await projectCards());
   const list = getDb()
     .select({ id: schema.projects.id, name: schema.projects.name, updatedAt: schema.projects.updatedAt })
     .from(schema.projects)

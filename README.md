@@ -108,6 +108,10 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 - **Filtres** par statut, personnage, lieu (le glisser-déposer est désactivé pendant un filtre).
 - **Animatique** d'une séquence : enchaîne les prises retenues aux durées des plans (vidéo, ou image fixe avec zoom lent, ou texte de l'action si pas d'image). Espace = pause, Échap = fermer.
 
+### Projets
+
+Onglet **Projets** (ou « Gérer les projets… » dans le menu du projet) : une carte par projet avec sa vignette (une image clé retenue, sinon un résultat du canvas, une image du brief ou une vue de la bible), ses séquences, plans et références, sa dépense réelle et son budget, sa date de modification. Recherche, tri (récents / nom), nouveau projet, import d'un `.nikka.zip`. Sur chaque carte : ouvrir (storyboard s'il existe, sinon brief), renommer, dupliquer (copie complète, médias compris), exporter, budget (vide = sans limite), supprimer (avec confirmation).
+
 ### Exporter / importer un projet
 
 Menu des projets (en haut, au centre) :

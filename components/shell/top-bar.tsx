@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, Loader2, Play, Plus, Upload, Wallet, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, LayoutGrid, Loader2, Play, Plus, Upload, Wallet, X } from "lucide-react";
 import { IconPill, Island, Pill, pillClass } from "@/components/ui/pill";
 import { formatUsd } from "@/lib/cost/estimate";
 import { inFlightCount, useProjectStore } from "@/lib/store/project-store";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
 const VIEWS = [
+  { href: "/projects", label: "Projets" },
   { href: "/brief", label: "Brief" },
   { href: "/canvas", label: "Canvas" },
   { href: "/storyboard", label: "Storyboard" },
@@ -89,6 +90,14 @@ function ProjectMenu({ onClose }: { onClose: () => void }) {
         </IconPill>
       </form>
       <div className="mt-1 border-t pt-1">
+        <Link
+          href="/projects"
+          onClick={onClose}
+          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-surface-2"
+        >
+          <LayoutGrid className="size-3.5 text-muted-foreground" />
+          Gérer les projets…
+        </Link>
         {current && (
           <a
             href={`/api/projects/${current.id}/export`}
@@ -138,7 +147,7 @@ export function TopBar() {
   const budget = project?.settings.budgetUsd;
 
   return (
-    <header className="pointer-events-none relative z-20 grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-4 px-4 pt-4">
+    <header className="pointer-events-none relative z-40 grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-4 px-4 pt-4">
       <div className="pointer-events-auto flex items-center gap-3">
         <Link
           href="/storyboard"
