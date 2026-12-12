@@ -7,6 +7,7 @@ import type { ReferenceTag } from "@/db/schema";
 import { TAG_COLOR_VAR, TAG_LABEL, TAG_ORDER } from "@/lib/refs/views";
 import { api } from "@/lib/store/api";
 import { useProjectStore } from "@/lib/store/project-store";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { useUiStore } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
 import { ReferenceDetail } from "./reference-detail";
@@ -58,8 +59,13 @@ function NewReferenceForm({ projectId, onCreated }: { projectId: string; onCreat
 export function BiblePanel() {
   const project = useProjectStore((s) => s.project);
   const refresh = useProjectStore((s) => s.refresh);
-  const open = useUiStore((s) => s.bibleOpen);
-  const setOpen = useUiStore((s) => s.setBibleOpen);
+  const storeOpen = useUiStore((s) => s.bibleOpen);
+  const setStoreOpen = useUiStore((s) => s.setBibleOpen);
+  // Phones: closed until asked for (it would cover the whole board), as an overlay.
+  const mobile = useIsMobile();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const open = mobile ? mobileOpen : storeOpen;
+  const setOpen = mobile ? setMobileOpen : setStoreOpen;
   const [creating, setCreating] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
@@ -79,7 +85,7 @@ export function BiblePanel() {
 
   return (
     <>
-      <aside className="island pointer-events-auto absolute top-3 bottom-4 left-4 z-20 flex w-64 flex-col p-2">
+      <aside className="island pointer-events-auto absolute top-3 bottom-4 left-4 z-20 flex w-64 flex-col p-2 max-md:fixed max-md:inset-x-2 max-md:top-14 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:w-auto">
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="flex items-center gap-1.5 text-xs font-medium">
             <Library className="size-3.5" /> Bible

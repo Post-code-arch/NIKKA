@@ -251,7 +251,7 @@ export function Modal({ children, onClose, wide }: { children: React.ReactNode; 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-[2px]" onMouseDown={onClose}>
       <div
-        className={cn("island max-h-[88vh] overflow-y-auto p-4", wide ? "w-[min(760px,calc(100vw-2rem))]" : "w-[420px]")}
+        className={cn("island max-h-[88vh] overflow-y-auto p-4", wide ? "w-[min(760px,calc(100vw-2rem))]" : "w-[min(420px,calc(100vw-1.5rem))]")}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {children}

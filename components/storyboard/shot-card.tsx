@@ -110,7 +110,7 @@ export function ShotCard({
   };
 
   return (
-    <div className="w-64 shrink-0">
+    <div className="w-64 shrink-0 max-md:w-full">
       <div className="mb-2 flex h-6 items-center justify-between px-1 text-[11px]">
         <span className="flex items-center gap-2">
           {handle && (

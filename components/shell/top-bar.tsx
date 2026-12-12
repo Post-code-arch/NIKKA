@@ -53,7 +53,7 @@ function ProjectMenu({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <div ref={ref} className="island absolute top-11 left-1/2 z-30 w-72 -translate-x-1/2 p-1.5">
+    <div ref={ref} className="island absolute top-11 left-1/2 z-30 w-72 -translate-x-1/2 p-1.5 max-md:fixed max-md:top-14 max-md:right-3 max-md:left-3 max-md:w-auto max-md:translate-x-0">
       <div className="max-h-64 overflow-y-auto">
         {projects.length === 0 && <p className="px-2 py-2 text-xs text-muted-foreground">Aucun projet</p>}
         {projects.map((p) => (
@@ -147,7 +147,7 @@ export function TopBar() {
   const budget = project?.settings.budgetUsd;
 
   return (
-    <header className="pointer-events-none relative z-40 grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-4 px-4 pt-4">
+    <header className="pointer-events-none relative z-40 grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-4 px-4 pt-4 max-md:flex max-md:items-center max-md:gap-2 max-md:px-3 max-md:pt-3">
       <div className="pointer-events-auto flex items-center gap-3">
         <Link
           href="/storyboard"
@@ -155,11 +155,11 @@ export function TopBar() {
           title={`NIKKA · version ${process.env.NEXT_PUBLIC_NIKKA_VERSION ?? "dev"}`}
         >
           <Logo />
-          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 font-mono text-[8px] whitespace-nowrap text-muted-foreground/60">
+          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 font-mono text-[8px] whitespace-nowrap text-muted-foreground/60 max-md:hidden">
             {process.env.NEXT_PUBLIC_NIKKA_VERSION?.split(" · ")[0]}
           </span>
         </Link>
-        <Island>
+        <Island className="max-md:hidden">
           {VIEWS.map((v) => (
             <Link key={v.href} href={v.href} className={pillClass(pathname.startsWith(v.href))}>
               {v.label}
@@ -168,14 +168,14 @@ export function TopBar() {
         </Island>
       </div>
 
-      <div className="pointer-events-auto relative flex flex-col items-center gap-3">
-        <div className="flex items-center gap-2">
-          <IconPill aria-label="Projet précédent" disabled={projects.length < 2} onClick={() => go(-1)}>
+      <div className="pointer-events-auto relative flex flex-col items-center gap-3 max-md:min-w-0 max-md:flex-1 max-md:items-stretch">
+        <div className="flex items-center gap-2 max-md:min-w-0">
+          <IconPill aria-label="Projet précédent" className="max-md:hidden" disabled={projects.length < 2} onClick={() => go(-1)}>
             <ChevronLeft />
           </IconPill>
-          <Island className="pr-1.5">
-            <button type="button" onClick={() => setMenuOpen((o) => !o)} className="flex items-center gap-1.5 px-3 text-xs">
-              <span className={cn("max-w-56 truncate", !current && "text-muted-foreground")}>
+          <Island className="pr-1.5 max-md:min-w-0 max-md:flex-1">
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} className="flex min-w-0 items-center gap-1.5 px-3 text-xs max-md:flex-1">
+              <span className={cn("max-w-56 truncate max-md:max-w-none max-md:flex-1 max-md:text-left", !current && "text-muted-foreground")}>
                 {current?.name ?? "Choisir un projet"}
               </span>
               <ChevronDown className="size-3 text-muted-foreground" />
@@ -189,12 +189,12 @@ export function TopBar() {
               <X />
             </IconPill>
           </Island>
-          <IconPill aria-label="Projet suivant" disabled={projects.length < 2} onClick={() => go(1)}>
+          <IconPill aria-label="Projet suivant" className="max-md:hidden" disabled={projects.length < 2} onClick={() => go(1)}>
             <ChevronRight />
           </IconPill>
         </div>
         {menuOpen && <ProjectMenu onClose={() => setMenuOpen(false)} />}
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground max-md:hidden">
           {project
             ? `${project.sequences.length} séquence${project.sequences.length > 1 ? "s" : ""} · ${shotCount} plan${shotCount > 1 ? "s" : ""}`
             : "Aucun projet ouvert"}
@@ -203,15 +203,15 @@ export function TopBar() {
 
       <div className="pointer-events-auto flex flex-col items-end gap-3">
         <Island>
-          <Pill className="bg-transparent text-foreground" title="Générations en cours">
+          <Pill className="bg-transparent text-foreground max-md:px-2" title="Générations en cours">
             {pending ? <Loader2 className="animate-spin" /> : <Play className="fill-current" />}
-            File d&apos;attente
+            <span className="max-md:hidden">File d&apos;attente</span>
           </Pill>
           <span className="grid h-8 min-w-8 place-items-center rounded-[10px] bg-surface-2 px-2 font-mono text-xs">
             {pending}
           </span>
         </Island>
-        <Island className="px-3 py-1.5 text-xs" title="Coût réel / estimé du projet">
+        <Island className="px-3 py-1.5 text-xs max-md:hidden" title="Coût réel / estimé du projet">
           <Wallet className="size-3.5 text-muted-foreground" />
           <span className="text-muted-foreground">Projet</span>
           <span className="font-mono">{formatUsd(project?.cost.actualUsd ?? 0)}</span>

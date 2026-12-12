@@ -42,6 +42,7 @@ import { GraphContext, NodePalette, graphNodeTypes } from "./graph-nodes";
 import { NODE_MIME, NodeLibrary } from "./node-library";
 import { CANVAS_SHORTCUTS, NODE_BY_KEY } from "./shortcuts";
 import { ComposeEditor } from "./compose-editor";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
 import type { ComposeConfig } from "@/lib/graph/types";
 import { useRunner } from "./run-confirm";
 
@@ -125,6 +126,7 @@ export function CanvasView() {
 }
 
 function ProjectCanvas({ project }: { project: ProjectTree }) {
+  const mobile = useIsMobile();
   const rf = useReactFlow();
   const refresh = useProjectStore((s) => s.refresh);
   const models = useModels()?.models ?? [];
@@ -618,6 +620,11 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
           <ReactFlow
             nodes={nodes}
             edges={edges}
+            // Phones: read-only (pan and zoom); editing stays on a computer.
+            nodesDraggable={!mobile}
+            nodesConnectable={!mobile}
+            elementsSelectable={!mobile}
+            className={mobile ? "[&_.react-flow__node]:pointer-events-none" : undefined}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
@@ -655,7 +662,12 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
           </ReactFlow>
         )}
 
-        <div className="pointer-events-none absolute top-3 right-4 left-4 z-10 flex items-start gap-2">
+        {mobile && (
+          <div className="pointer-events-none absolute top-3 right-3 left-3 z-10">
+            <Island className="px-3 py-2 text-[11px] text-muted-foreground">Canvas en lecture sur téléphone : l&apos;édition se fait sur ordinateur.</Island>
+          </div>
+        )}
+        <div className="pointer-events-none absolute top-3 right-4 left-4 z-10 flex items-start gap-2 max-md:hidden">
           <Island className="pointer-events-auto">
             <span className="px-2 text-xs">Canvas du projet</span>
             <Pill onClick={(e) => openPalette(e.clientX, e.clientY + 24)}>
@@ -670,7 +682,7 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
           </Pill>
         </div>
 
-        <NodeLibrary open={panelOpen} onToggle={() => setPanelOpen(!panelOpen)} onAdd={(type, modelId) => addFromLibrary(type, undefined, undefined, modelId)} />
+        {!mobile && <NodeLibrary open={panelOpen} onToggle={() => setPanelOpen(!panelOpen)} onAdd={(type, modelId) => addFromLibrary(type, undefined, undefined, modelId)} />}
 
         {box && (
           <div
@@ -714,13 +726,14 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
 
         {loaded && nodes.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-            <div className="island pointer-events-auto w-96 p-4 text-center">
+            <div className="island pointer-events-auto w-96 max-w-[calc(100vw-1.5rem)] p-4 text-center">
               <p className="mb-1 text-sm">Canvas vide</p>
               <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">
-                Construis ton workflow librement, sans séquence ni plan : ajoute des nodes puis relie leurs ports. Un résultat peut
-                ensuite être envoyé à un plan du storyboard, si tu veux.
+                {mobile
+                  ? "Aucun node dans ce projet. Le canvas se construit sur ordinateur."
+                  : "Construis ton workflow librement, sans séquence ni plan : ajoute des nodes puis relie leurs ports. Un résultat peut ensuite être envoyé à un plan du storyboard, si tu veux."}
               </p>
-              <div className="flex flex-wrap justify-center gap-1">
+              <div className="flex flex-wrap justify-center gap-1 max-md:hidden">
                 {(["text", "textToImage", "imageToVideo"] as const).map((t, i) => (
                   <Pill key={t} className="h-7 text-[11px]" onClick={() => addNode(t, { x: i * 340, y: 0 })}>
                     <Plus /> {NODE_SPECS[t].label}

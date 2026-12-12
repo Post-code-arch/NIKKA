@@ -108,6 +108,12 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 - **Filtres** par statut, personnage, lieu (le glisser-déposer est désactivé pendant un filtre).
 - **Animatique** d'une séquence : enchaîne les prises retenues aux durées des plans (vidéo, ou image fixe avec zoom lent, ou texte de l'action si pas d'image). Espace = pause, Échap = fermer.
 
+### Sur téléphone
+
+NIKKA tourne sur le Mac ; le téléphone l'ouvre par le Wi-Fi. Onglet **Projets** → **Sur mobile** (sur l'ordinateur) : un QR code de l'adresse de NIKKA sur le réseau (`http://<ip-du-mac>:3000`). Pas de code d'accès : tout appareil du même Wi-Fi peut ouvrir NIKKA et lancer des générations (le plafond et le budget par projet restent actifs). La première fois, macOS peut demander d'autoriser les connexions entrantes pour « node ».
+
+Sur téléphone : barre d'onglets en bas (Projets, Brief, Storyboard, Canvas). Brief en une colonne (photos depuis la pellicule ou l'appareil photo). Storyboard en liste verticale : bible et fiche d'un plan en plein écran, lancement des images clés et animations, animatique. Canvas en lecture (déplacer, zoomer) : son édition se fait sur ordinateur.
+
 ### Projets
 
 Onglet **Projets** (ou « Gérer les projets… » dans le menu du projet) : une carte par projet avec sa vignette (une image clé retenue, sinon un résultat du canvas, une image du brief ou une vue de la bible), ses séquences, plans et références, sa dépense réelle et son budget, sa date de modification. Recherche, tri (récents / nom), nouveau projet, import d'un `.nikka.zip`. Sur chaque carte : ouvrir (storyboard s'il existe, sinon brief), renommer, dupliquer (copie complète, médias compris), exporter, budget (vide = sans limite), supprimer (avec confirmation).

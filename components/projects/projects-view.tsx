@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Download, FolderOpen, Loader2, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, Wallet } from "@/components/icons";
 import { Logo } from "@/components/shell/logo";
+import { MobileAccess } from "./mobile-access";
 import { Button } from "@/components/ui/button";
 import { IconPill, Pill } from "@/components/ui/pill";
 import { formatUsd } from "@/lib/cost/estimate";
@@ -86,7 +87,7 @@ export function ProjectsView() {
   const total = (cards ?? []).reduce((n, c) => n + c.spentUsd, 0);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-16">
+    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-16 max-md:px-3 max-md:pb-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-5 flex flex-wrap items-end gap-3">
           <div className="mr-auto">
@@ -108,6 +109,7 @@ export function ProjectsView() {
             <option value="recent">Récents d&apos;abord</option>
             <option value="name">Par nom</option>
           </select>
+          <MobileAccess />
           <label className={cn("flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-surface px-3 text-xs hover:bg-surface-2", busy === "import" && "opacity-60")}>
             {busy === "import" ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />} Importer
             <input
@@ -123,7 +125,7 @@ export function ProjectsView() {
             />
           </label>
           <form
-            className="flex items-center gap-1"
+            className="flex items-center gap-1 max-md:w-full"
             onSubmit={(e) => {
               e.preventDefault();
               if (name.trim()) void create();
@@ -133,7 +135,7 @@ export function ProjectsView() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nom du nouveau projet"
-              className="h-9 w-48 rounded-lg bg-surface px-2.5 text-xs outline-none placeholder:text-muted-foreground/60"
+              className="h-9 w-48 rounded-lg bg-surface px-2.5 text-xs outline-none placeholder:text-muted-foreground/60 max-md:w-auto max-md:min-w-0 max-md:flex-1"
               aria-label="Nom du nouveau projet"
             />
             <Button size="sm" type="submit" disabled={!name.trim() || !!busy}>

@@ -28,6 +28,7 @@ import { ProductionPanel } from "@/components/production/production-panel";
 import { inFlightCount, useProjectStore } from "@/lib/store/project-store";
 import { useUiStore, type StoryboardFilters } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { MovementIcon, ScaleIcon } from "@/components/camera/icons";
 import { Animatic, shownTake } from "./animatic";
 import { BatchDialog, STAGE_LABEL } from "./batch-dialog";
@@ -53,7 +54,7 @@ const STAGE_ICON: Record<BatchStage, React.ReactNode> = { sketch: <Pencil />, ke
 function SortableCard({ id, disabled, children }: { id: string; disabled: boolean; children: (handle: React.HTMLAttributes<HTMLElement>) => React.ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={cn(isDragging && "z-20 opacity-60")}>
+    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={cn("max-md:w-full", isDragging && "z-20 opacity-60")}>
       {children(disabled ? {} : { ...attributes, ...listeners })}
     </div>
   );
@@ -197,7 +198,7 @@ function EmptyState() {
   return (
     <div className="grid flex-1 place-items-center">
       <form
-        className="island w-80 p-4"
+        className="island w-80 max-w-[calc(100vw-1.5rem)] p-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim()) void createProject(name.trim());
@@ -231,6 +232,7 @@ export function Board() {
   const [pendingOrder, setPendingOrder] = useState<Record<string, string[]> | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const pending = inFlightCount(project);
+  const mobile = useIsMobile();
 
   if (!currentProjectId) return <EmptyState />;
   if (!project) return <div className="grid flex-1 place-items-center text-xs text-muted-foreground">Chargement…</div>;
@@ -244,7 +246,8 @@ export function Board() {
   const filtering = !!(ui.filters.status || ui.filters.characterId || ui.filters.locationId);
   const characters = project.references.filter((r) => r.tag === "character");
   const locations = project.references.filter((r) => r.tag === "location");
-  const timeline = ui.storyboardView === "timeline";
+  // Phones: the board as a vertical list (no timeline).
+  const timeline = !mobile && ui.storyboardView === "timeline";
   const picked = ui.picked.filter((id) => allShots.some((s) => s.id === id));
 
   const ordered = (seq: SequenceTree) => {
@@ -281,13 +284,13 @@ export function Board() {
       <div
         className={cn(
           "relative flex-1 overflow-y-auto pt-4 pb-48",
-          ui.bibleOpen ? "pl-[304px]" : "pl-8 pt-14",
-          inspectorOpen ? "pr-[372px]" : "pr-8",
+          mobile ? "px-3 pt-14" : ui.bibleOpen ? "pl-[304px]" : "pl-8 pt-14",
+          !mobile && (inspectorOpen ? "pr-[372px]" : "pr-8"),
         )}
       >
         {/* Toolbar: view, filters */}
-        <div className="sticky top-0 z-20 mb-5 flex flex-wrap items-center gap-2 pb-1">
-          <Island>
+        <div className="sticky top-0 z-20 mb-5 flex flex-wrap items-center gap-2 pb-1 max-md:static">
+          <Island className="max-md:hidden">
             <Pill active={!timeline} onClick={() => ui.setStoryboardView("board")}>
               <LayoutGrid /> Planche
             </Pill>
@@ -304,7 +307,7 @@ export function Board() {
               className="w-full"
             />
           </Island>
-          <Island className="gap-1 px-2">
+          <Island className="gap-1 px-2 max-md:w-full max-md:overflow-x-auto">
             <span className="px-1 text-[11px] text-muted-foreground">Filtrer</span>
             <select
               aria-label="Filtrer par statut"
@@ -345,7 +348,7 @@ export function Board() {
               </Pill>
             )}
           </Island>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[10px] text-muted-foreground max-md:hidden">
             {filtering ? "Filtre actif : le glisser-déposer est désactivé." : "Glisse la poignée pour réordonner · ⌘/Maj-clic pour sélectionner plusieurs plans"}
           </span>
         </div>
@@ -365,14 +368,14 @@ export function Board() {
                   onAnimatic={() => setAnimatic(i)}
                 />
                 <SortableContext items={visible.map((s) => s.id)} strategy={horizontalListSortingStrategy}>
-                  <SequenceDrop id={seq.id} className={cn("flex overflow-x-auto pb-2", timeline ? "gap-0.5" : "gap-2")}>
+                  <SequenceDrop id={seq.id} className={cn("flex overflow-x-auto pb-2", mobile ? "flex-col gap-4" : timeline ? "gap-0.5" : "gap-2")}>
                     {visible.map((sh, j) => {
                       const number = shotNumber.get(sh.id) ?? `${i + 1}.${j + 1}`;
                       const isPicked = picked.includes(sh.id);
                       return (
-                        <div key={sh.id} className="flex shrink-0">
-                          {!filtering && !timeline && <InsertGap seqId={seq.id} index={shots.indexOf(sh)} onChanged={onChanged} tall />}
-                          <SortableCard id={sh.id} disabled={filtering}>
+                        <div key={sh.id} className="flex shrink-0 max-md:w-full">
+                          {!filtering && !timeline && !mobile && <InsertGap seqId={seq.id} index={shots.indexOf(sh)} onChanged={onChanged} tall />}
+                          <SortableCard id={sh.id} disabled={filtering || mobile}>
                             {(handle) =>
                               timeline ? (
                                 <TimelineBlock shot={sh} number={number} project={project} handle={handle} picked={isPicked} onTogglePick={() => ui.togglePicked(sh.id)} />
@@ -395,7 +398,7 @@ export function Board() {
                         </div>
                       );
                     })}
-                    {!filtering && !timeline && seq.shots.length > 0 && <InsertGap seqId={seq.id} index={seq.shots.length} onChanged={onChanged} tall />}
+                    {!filtering && !timeline && !mobile && seq.shots.length > 0 && <InsertGap seqId={seq.id} index={seq.shots.length} onChanged={onChanged} tall />}
                     {visible.length === 0 && (
                       <p className="py-6 text-xs text-muted-foreground">{seq.shots.length ? "Aucun plan ne correspond au filtre." : "Aucun plan : dépose-en un ici ou ajoute-le."}</p>
                     )}
@@ -432,7 +435,7 @@ export function Board() {
 
       {/* Multiple selection → batch generation */}
       {picked.length > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center">
+        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center max-md:bottom-20">
           <Island className="pointer-events-auto">
             <span className="px-2 text-xs">
               {picked.length} plan{picked.length > 1 ? "s" : ""} sélectionné{picked.length > 1 ? "s" : ""}

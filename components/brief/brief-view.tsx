@@ -201,9 +201,9 @@ function Digester({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 gap-4 px-4 pt-3 pb-4">
+    <div className="flex min-h-0 flex-1 gap-4 px-4 pt-3 pb-4 max-md:flex-col max-md:gap-3 max-md:overflow-y-auto max-md:px-3">
       {/* Brief + gauge */}
-      <aside className="island flex w-[360px] shrink-0 flex-col gap-3 overflow-y-auto p-4">
+      <aside className="island flex w-[360px] shrink-0 flex-col gap-3 overflow-y-auto p-4 max-md:w-full max-md:overflow-visible max-md:p-3">
         <div>
           <h1 className="text-sm font-medium">Brief</h1>
           <p className="text-[11px] text-muted-foreground">Colle ton brief : une phrase, un concept ou un découpage complet.</p>
@@ -279,7 +279,7 @@ function Digester({ projectId }: { projectId: string }) {
       </aside>
 
       {/* Levels */}
-      <div className="min-w-0 flex-1 space-y-3 overflow-y-auto pr-1">
+      <div className="min-w-0 flex-1 space-y-3 overflow-y-auto pr-1 max-md:flex-none max-md:overflow-visible max-md:pr-0">
         {state.diagnosis && (
           <NextStep
             production={
@@ -361,7 +361,7 @@ function NextStep({
   const seconds = state.breakdown?.sequences.reduce((n, s) => n + s.shots.reduce((m, sh) => m + sh.durationSec, 0), 0) ?? 0;
   const done = state.validatedLevel >= 4;
   return (
-    <div className="island sticky top-0 z-10 flex flex-wrap items-center gap-3 p-3">
+    <div className="island sticky top-0 z-10 flex flex-wrap items-center gap-3 p-3 max-md:static max-md:[&>button]:w-full">
       <div className="min-w-0 flex-1 text-xs">
         {done ? (
           <>
@@ -452,7 +452,7 @@ function ConceptLevel({ state, busy, onChoose, onUpdate }: { state: DigestState;
       {c && (
         <div className="grid gap-2">
           {CONCEPT_FIELDS.map(({ key, label, rows }) => (
-            <div key={key} className="grid grid-cols-[90px_1fr_auto] items-start gap-2">
+            <div key={key} className="grid grid-cols-[90px_1fr_auto] items-start gap-2 max-md:grid-cols-[64px_1fr_auto]">
               <span className="pt-1.5 text-[11px] text-muted-foreground">{label}</span>
               <EditText value={c[key].value} rows={rows} placeholder="—" onCommit={(v) => onUpdate({ ...c, [key]: { value: v, origin: "validated" } })} />
               <OriginBadge origin={c[key].origin} className="mt-2" />
@@ -477,7 +477,7 @@ function TreatmentLevel({ t, state, applied, onUpdate }: { t: StoredTreatment; s
   const locations = t.entities.filter((e) => e.tag === "location").map((e) => e.name);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-[90px_1fr_auto] items-start gap-2">
+      <div className="grid grid-cols-[90px_1fr_auto] items-start gap-2 max-md:grid-cols-[64px_1fr_auto]">
         <span className="pt-1.5 text-[11px] text-muted-foreground">Direction artistique</span>
         <EditText value={t.artDirection.value} placeholder="—" onCommit={(v) => onUpdate({ ...t, artDirection: { value: v, origin: "validated" } })} />
         <OriginBadge origin={t.artDirection.origin} className="mt-2" />
