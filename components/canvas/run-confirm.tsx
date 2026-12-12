@@ -78,7 +78,7 @@ export function useRunner(onDone: () => void) {
         </Modal>
       )}
       {error && !pending && (
-        <div className="island fixed bottom-6 left-1/2 z-50 -translate-x-1/2 px-3 py-2 text-xs text-destructive" onClick={() => setError(null)}>
+        <div className="island animate-pop fixed bottom-6 left-1/2 z-50 -translate-x-1/2 px-3 py-2 text-xs text-destructive" onClick={() => setError(null)}>
           {error}
         </div>
       )}

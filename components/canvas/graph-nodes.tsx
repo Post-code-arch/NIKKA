@@ -777,7 +777,7 @@ export function NodePalette({
   );
   const current = Math.min(active, Math.max(0, shown.length - 1));
   return (
-    <div className="island absolute z-30 w-64 p-1.5" style={{ left: x, top: y }} onMouseDown={(e) => e.stopPropagation()}>
+    <div className="island animate-pop absolute z-30 w-64 p-1.5" style={{ left: x, top: y }} onMouseDown={(e) => e.stopPropagation()}>
       <div className="mb-1 flex items-center justify-between px-1.5 text-[11px] text-muted-foreground">
         {title}
         <IconPill aria-label="Fermer" className="size-6 bg-transparent" onClick={onClose}>

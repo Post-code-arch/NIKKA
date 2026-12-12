@@ -192,7 +192,7 @@ export function ComposeEditor({
   const frameValue = FRAMES.find((f) => f.w === frame.w && f.h === frame.h) ? `${frame.w}x${frame.h}` : "original";
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-background/95 backdrop-blur-sm" role="dialog" aria-label="Éditeur de calques">
+    <div className="animate-fade fixed inset-0 z-[60] flex flex-col bg-background/95 backdrop-blur-sm" role="dialog" aria-label="Éditeur de calques">
       <header className="flex flex-wrap items-center gap-3 border-b px-4 py-2.5">
         <span className="text-sm">Composition</span>
         <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">

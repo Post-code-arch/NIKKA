@@ -45,7 +45,7 @@ function ProjectMenu({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <div ref={ref} className="island absolute top-11 left-1/2 z-30 w-72 -translate-x-1/2 p-1.5 max-md:fixed max-md:top-14 max-md:right-3 max-md:left-3 max-md:w-auto max-md:translate-x-0">
+    <div ref={ref} className="island animate-pop absolute top-11 left-1/2 z-30 w-72 -translate-x-1/2 p-1.5 max-md:fixed max-md:top-14 max-md:right-3 max-md:left-3 max-md:w-auto max-md:translate-x-0">
       <div className="max-h-64 overflow-y-auto">
         {projects.length === 0 && <p className="px-2 py-2 text-xs text-muted-foreground">Aucun projet</p>}
         {projects.map((p) => (

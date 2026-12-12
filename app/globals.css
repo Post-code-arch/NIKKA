@@ -130,6 +130,78 @@ body {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
 }
 
+/* Micro-interactions: one motion vocabulary for the whole app.
+   Things appear (pop, fade, sheet), controls answer a press (press), counts
+   bounce when they change (badge). Off when the system asks for reduced motion. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes nk-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+@keyframes nk-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nk-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes nk-badge {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+/* Menus, popovers, dialog panels, toasts. */
+@utility animate-pop {
+  animation: nk-pop 170ms var(--ease-out) both;
+}
+/* Dialog backdrops. */
+@utility animate-fade {
+  animation: nk-fade 160ms var(--ease-out) both;
+}
+/* Phone sheets and banners, from below. */
+@utility animate-sheet {
+  animation: nk-sheet 260ms var(--ease-out) both;
+}
+/* A count that changes (key it on the value). */
+@utility animate-badge {
+  animation: nk-badge 340ms var(--ease-spring) both;
+}
+/* Buttons and rows: a slight press. */
+@utility press {
+  transition:
+    color 150ms,
+    background-color 150ms,
+    border-color 150ms,
+    opacity 150ms,
+    scale 120ms var(--ease-out);
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 /* Desktop sidebar: flush with the left edge, full height (menu + the open view's content). */
 @utility side-panel {
   background: color-mix(in srgb, var(--surface) 92%, transparent);

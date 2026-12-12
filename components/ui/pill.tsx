@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function pillClass(active?: boolean, className?: string) {
   return cn(
-    "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-xs text-muted-foreground transition-colors",
+    "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-xs text-muted-foreground press",
     "bg-surface-2 hover:bg-surface-3 hover:text-foreground disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5",
     active && "bg-surface-3 text-foreground",
     className,

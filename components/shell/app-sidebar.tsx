@@ -43,6 +43,7 @@ export function AppSidebar() {
     document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "open";
   }, [collapsed]);
 
+  const current = VIEWS.findIndex((v) => pathname.startsWith(v.href));
   const toReview = project?.sequences.reduce((n, s) => n + s.shots.filter((sh) => sh.status === "to_review").length, 0) ?? 0;
   const badges: Record<string, { n: number; title: string }> = {
     "/storyboard": { n: toReview, title: `${toReview} plan${toReview > 1 ? "s" : ""} à valider` },
@@ -75,8 +76,18 @@ export function AppSidebar() {
       {/* Menu: the three views. */}
       <nav className="shrink-0 px-3 pt-5 pb-4">
         <SectionLabel collapsed={collapsed}>Menu</SectionLabel>
-        <ul className="space-y-1">
-          {VIEWS.map((v) => {
+        <ul className="relative space-y-1">
+          {/* The open view's pill slides from row to row (rows: 40 px + 4 px gap). */}
+          <span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute top-0 h-10 rounded-xl bg-surface-2 transition-[transform,opacity] duration-300 ease-[var(--ease-out)]",
+              collapsed ? "left-1/2 w-11 -translate-x-1/2" : "inset-x-0",
+              current < 0 && "opacity-0",
+            )}
+            style={{ transform: `translateY(${Math.max(current, 0) * 44}px)` }}
+          />
+          {VIEWS.map((v, i) => {
             const badge = badges[v.href];
             return (
               <li key={v.href}>
@@ -85,7 +96,8 @@ export function AppSidebar() {
                   href={v.href}
                   icon={v.icon}
                   label={v.label}
-                  active={pathname.startsWith(v.href)}
+                  active={i === current}
+                  pill={false}
                   badge={badge && badge.n > 0 ? badge : undefined}
                 />
               </li>
@@ -126,7 +138,7 @@ function Bubble({ children }: { children: React.ReactNode }) {
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 rounded-xl bg-white px-3 py-1.5 text-[13px] whitespace-nowrap text-black opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-x-1 -translate-y-1/2 rounded-xl bg-white px-3 py-1.5 text-[13px] whitespace-nowrap text-black opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[opacity,translate] duration-150 ease-[var(--ease-out)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
     >
       {children}
     </span>
@@ -147,6 +159,7 @@ function Row({
   icon: I,
   label,
   active,
+  pill = true,
   badge,
   onClick,
 }: {
@@ -155,13 +168,16 @@ function Row({
   icon: Icon;
   label: string;
   active: boolean;
+  /** Draw the active background (false: a sliding pill behind the rows does it). */
+  pill?: boolean;
   badge?: { n: number; title: string };
   onClick?: () => void;
 }) {
   const cls = cn(
-    "group relative flex h-10 items-center rounded-xl text-[13px] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
+    "press group relative flex h-10 items-center rounded-xl text-[13px] outline-none focus-visible:ring-1 focus-visible:ring-ring",
     collapsed ? "mx-auto w-11 justify-center" : "w-full gap-3 px-3",
-    active ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground",
+    active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+    active && pill && "bg-surface-2",
     collapsed && !active && "hover:ring-1 hover:ring-border",
     !collapsed && !active && "hover:bg-surface-2/50",
   );
@@ -171,12 +187,12 @@ function Row({
       {collapsed ? (
         <>
           <Bubble>{label}</Bubble>
-          {badge && <Badge {...badge} className="absolute top-1/2 left-[calc(100%+10px)] -translate-y-1/2" />}
+          {badge && <Badge key={badge.n} {...badge} className="animate-badge absolute top-1/2 left-[calc(100%+10px)] -translate-y-1/2" />}
         </>
       ) : (
         <>
           <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-          {badge && <Badge {...badge} />}
+          {badge && <Badge key={badge.n} {...badge} className="animate-badge" />}
         </>
       )}
     </>

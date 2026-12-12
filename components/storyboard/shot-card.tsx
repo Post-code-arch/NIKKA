@@ -152,7 +152,7 @@ export function ShotCard({
           else selectShot(isSelected ? null : shot.id);
         }}
         className={cn(
-          "cursor-pointer rounded-[14px] border bg-surface p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.5)]",
+          "cursor-pointer rounded-[14px] border bg-surface p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-[translate,border-color,box-shadow] duration-200 hover:-translate-y-0.5",
           isSelected && "border-foreground/50",
           picked && "ring-2 ring-port-image/70",
         )}

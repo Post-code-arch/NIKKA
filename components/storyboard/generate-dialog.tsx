@@ -105,8 +105,8 @@ export function GenerateDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-[2px]" onMouseDown={onClose}>
-      <div className="island w-[min(420px,calc(100vw-1.5rem))] p-4" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="animate-fade fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-[2px]" onMouseDown={onClose}>
+      <div className="island animate-pop w-[min(420px,calc(100vw-1.5rem))] p-4" onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-medium">{mode === "video" ? "Animer en vidéo" : "Générer une image clé"}</h2>
           <IconPill aria-label="Fermer" className="bg-transparent" onClick={onClose}>

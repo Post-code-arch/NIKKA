@@ -35,7 +35,7 @@ export function MobileAccessCard({ onClose, className }: { onClose: () => void; 
       ref={box}
       // Opaque: inside the sidebar's own blur, a translucent card shows what is behind.
       style={{ background: "var(--surface)" }}
-      className={cn("island w-80 p-3 text-xs", className)}
+      className={cn("island animate-pop w-80 p-3 text-xs", className)}
       role="dialog"
       aria-label="Ouvrir sur mobile"
     >

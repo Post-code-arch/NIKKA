@@ -79,7 +79,7 @@ export function Animatic({ project, sequence, number, onClose }: { project: Proj
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-6" role="dialog" aria-label="Animatique">
+    <div className="animate-fade fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-6" role="dialog" aria-label="Animatique">
       <div className="mb-3 flex w-full max-w-5xl items-center justify-between text-xs text-white/80">
         <span>
           Animatique · Séquence {number} — {sequence.title.value}

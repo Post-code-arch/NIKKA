@@ -73,7 +73,7 @@ export function LlmPicker({
         <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
       </button>
       {open && (
-        <div className="island absolute inset-x-0 bottom-full z-30 mb-1 max-h-80 overflow-y-auto p-1.5">
+        <div className="island animate-pop absolute inset-x-0 bottom-full z-30 mb-1 max-h-80 overflow-y-auto p-1.5">
           <label className="mb-1 flex items-center gap-1.5 rounded-md bg-surface px-2">
             <Search className="size-3 text-muted-foreground" />
             <input

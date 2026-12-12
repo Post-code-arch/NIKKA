@@ -694,7 +694,7 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
 
         {menu && (
           <div
-            className="island absolute z-30 w-56 p-1"
+            className="island animate-pop absolute z-30 w-56 p-1"
             style={{ left: menu.x, top: menu.y }}
             onMouseDown={(e) => e.stopPropagation()}
             role="menu"
@@ -779,7 +779,7 @@ function ProjectCanvas({ project }: { project: ProjectTree }) {
         )}
 
         {help && (
-          <div className="island absolute top-14 right-4 z-30 w-[440px] p-3" role="dialog" aria-label="Raccourcis du canvas">
+          <div className="island animate-pop absolute top-14 right-4 z-30 w-[440px] p-3" role="dialog" aria-label="Raccourcis du canvas">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-sm">Raccourcis du canvas</span>
               <IconPill aria-label="Fermer" className="size-6 bg-transparent" onClick={() => setHelp(false)}>

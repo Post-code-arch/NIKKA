@@ -209,7 +209,7 @@ function ProjectCardView({
   return (
     // No overflow-hidden on the card: it would cut the actions menu. The card with an
     // open menu goes above its neighbours (each island is its own stacking context).
-    <div className={cn("island group relative flex flex-col p-0", current && "ring-1 ring-foreground/40", menu && "z-30")} data-project={c.name}>
+    <div className={cn("island group relative flex flex-col p-0 transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgba(0,0,0,0.55)]", current && "ring-1 ring-foreground/40", menu && "z-30")} data-project={c.name}>
       <button
         type="button"
         onClick={onOpen}
@@ -263,7 +263,7 @@ function ProjectCardView({
               <MoreHorizontal />
             </IconPill>
             {menu && (
-              <div className="island absolute top-8 right-0 z-30 w-52 p-1 text-xs" style={{ background: "var(--surface)" }} role="menu">
+              <div className="island animate-pop absolute top-8 right-0 z-30 w-52 p-1 text-xs" style={{ background: "var(--surface)" }} role="menu">
                 {[
                   { icon: <FolderOpen />, label: "Ouvrir", act: onOpen },
                   { icon: <Pencil />, label: "Renommer", act: () => setRenaming(true) },

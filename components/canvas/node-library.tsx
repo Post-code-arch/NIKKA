@@ -114,7 +114,7 @@ function NodesTab({ q, onAdd }: { q: string; onAdd: OnAdd }) {
               }}
               onClick={() => onAdd(type)}
               title={`Clic : ajouter au centre · glisser : déposer où tu veux · touche ${NODE_SHORTCUTS[type]}`}
-              className="flex w-full cursor-grab items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2 active:cursor-grabbing"
+              className="press flex w-full cursor-grab items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2 active:cursor-grabbing"
             >
               <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-surface" style={{ color: accent(type) }}>
                 <Icon className="size-3.5" />

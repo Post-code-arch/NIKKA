@@ -66,7 +66,7 @@ export function SideSwitch<T extends string>({
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
           className={cn(
-            "flex items-baseline gap-1.5 text-[10px] tracking-[0.16em] uppercase transition-colors",
+            "press flex items-baseline gap-1.5 text-[10px] tracking-[0.16em] uppercase",
             value === t.id ? "text-foreground" : "text-muted-foreground/60 hover:text-muted-foreground",
           )}
         >
