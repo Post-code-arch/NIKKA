@@ -63,7 +63,7 @@ export function MobileAccess() {
                 </p>
               )}
               <ol className="mt-3 space-y-1.5 text-[11px]">
-                <Step n={1}>Scanne ce code avec l&apos;appareil photo de l&apos;iPhone.</Step>
+                <Step n={1}>Sur l&apos;iPhone, tape cette adresse dans Safari (ou scanne le code).</Step>
                 <Step n={2}>
                   Dans Safari : <span className="text-foreground">Partager → Sur l&apos;écran d&apos;accueil</span>.
                 </Step>

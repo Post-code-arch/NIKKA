@@ -12,6 +12,8 @@ function version() {
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // The phone on the Wi-Fi (nikka.local or the Mac's IP) also works in dev mode.
+  allowedDevOrigins: ["nikka.local", "*.local", "192.168.*.*", "10.*.*.*"],
   env: { NEXT_PUBLIC_NIKKA_VERSION: version() },
 };
 

@@ -114,9 +114,9 @@ Même panneau permanent à gauche dans chaque vue : **Brief** (le brief), **Canv
 
 ### Sur téléphone
 
-NIKKA tourne sur le Mac ; le téléphone l'ouvre par le Wi-Fi. Une seule fois : onglet **Projets** → **Sur mobile** (sur l'ordinateur), scanne le QR code avec l'iPhone, puis dans Safari **Partager → Sur l'écran d'accueil**. Ensuite NIKKA s'ouvre depuis son icône, en plein écran, comme une app (sur le storyboard du dernier projet ouvert).
+NIKKA tourne sur le Mac ; le téléphone l'ouvre par le Wi-Fi, sans rien faire sur le Mac (NIKKA doit juste y être lancé). Une seule fois, sur l'iPhone : tape **`http://nikka.local:3000`** dans Safari, puis **Partager → Sur l'écran d'accueil** (un rappel s'affiche en bas de l'écran). Ensuite NIKKA s'ouvre depuis son icône, en plein écran, comme une app (sur le storyboard du dernier projet ouvert).
 
-Le QR code donne l'adresse fixe du Mac sur le réseau (son nom Bonjour, `http://<nom-du-mac>.local:3000`), qui ne change pas quand le routeur change l'IP du Mac. Si un réseau bloque Bonjour, « Utiliser l'adresse IP » donne `http://<ip-du-mac>:3000` (à rescanner si l'IP change). Pas de code d'accès : tout appareil du même Wi-Fi peut ouvrir NIKKA et lancer des générations (le plafond et le budget par projet restent actifs). La première fois, macOS peut demander d'autoriser les connexions entrantes pour « node ».
+`nikka.local` est annoncé sur le Wi-Fi par NIKKA lui-même (Bonjour, `dns-sd` intégré à macOS) et suit l'IP du Mac quand le routeur la change. `NIKKA_BONJOUR=0` le désactive. Si un réseau bloque Bonjour, onglet **Projets** → **Sur mobile** (sur le Mac) donne l'adresse IP et son QR code (à rescanner si l'IP change). Pas de code d'accès : tout appareil du même Wi-Fi peut ouvrir NIKKA et lancer des générations (le plafond et le budget par projet restent actifs). Si le pare-feu de macOS est activé, il demande une fois d'autoriser les connexions entrantes pour « node ».
 
 Sur téléphone : barre d'onglets en bas (Projets, Brief, Storyboard, Canvas). Brief en une colonne (photos depuis la pellicule ou l'appareil photo). Storyboard en liste verticale : bible et fiche d'un plan en plein écran, lancement des images clés et animations, animatique. Canvas en lecture (déplacer, zoomer) : son édition se fait sur ordinateur.
 
