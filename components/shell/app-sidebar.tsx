@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, Clapperboard, Grid2x2, LayoutGrid, Smartphone, Type, type Icon } from "@/components/icons";
+import { ChevronsLeft, ChevronsRight, Clapperboard, Grid2x2, LayoutGrid, Smartphone, Type, type Icon } from "@/components/icons";
 import { MobileAccessCard } from "@/components/projects/mobile-access";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useShellStore } from "@/lib/store/shell-store";
@@ -11,13 +11,8 @@ import { useUiStore } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
-/** Sub-items: a coloured dot each (as in the reference sidebar). */
-const DOT = { violet: "#7c6cff", pink: "#e64fc4", red: "#ef4444" } as const;
-
-type Sub = { id: string; label: string; count?: number; color: string; active: boolean; onPick: () => void };
-
+/** The three views: a flat menu, one row each. */
 const VIEWS: { href: string; label: string; icon: Icon }[] = [
-  { href: "/projects", label: "Projets", icon: LayoutGrid },
   { href: "/brief", label: "Brief", icon: Type },
   { href: "/storyboard", label: "Storyboard", icon: Clapperboard },
   { href: "/canvas", label: "Canvas", icon: Grid2x2 },
@@ -28,10 +23,10 @@ const noop = () => () => {};
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 /**
- * Desktop sidebar, full height on the left: the app's menu (the views; the open
- * one unfolds its sections), then the open view's own content (brief, plans and
- * bible, nodes and models), then « Autre ». Reduces to a rail of icons with
- * labels in bubbles. Phones use the bottom tab bar instead.
+ * Desktop sidebar, full height on the left: the menu of the three views, then the
+ * open view's own content (brief, plans or bible, nodes or models), then « Autre »
+ * (projects, phone). Reduces to a rail of icons with labels in bubbles. Phones use
+ * the bottom tab bar instead.
  */
 export function AppSidebar() {
   const pathname = usePathname();
@@ -40,7 +35,6 @@ export function AppSidebar() {
   const collapsed = hydrated && ui.sidebarCollapsed;
   const project = useProjectStore((s) => s.project);
   const setSlot = useShellStore((s) => s.setSlot);
-  const [unfolded, setUnfolded] = useState(true);
   const [mobileCard, setMobileCard] = useState(false);
   const closeMobileCard = useCallback(() => setMobileCard(false), []);
 
@@ -49,32 +43,7 @@ export function AppSidebar() {
     document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "open";
   }, [collapsed]);
 
-  const shots = project?.sequences.flatMap((s) => s.shots) ?? [];
-  const toReview = shots.filter((s) => s.status === "to_review").length;
-  const subs: Record<string, Sub[]> = {
-    "/storyboard": [
-      {
-        id: "plans",
-        label: "Plans",
-        count: shots.length,
-        color: DOT.violet,
-        active: ui.storyboardTab === "plans",
-        onPick: () => ui.setStoryboardTab("plans"),
-      },
-      {
-        id: "bible",
-        label: "Bible",
-        count: project?.references.filter((r) => r.scope === "bible").length ?? 0,
-        color: DOT.pink,
-        active: ui.storyboardTab === "bible",
-        onPick: () => ui.setStoryboardTab("bible"),
-      },
-    ],
-    "/canvas": [
-      { id: "nodes", label: "Nodes", color: DOT.violet, active: ui.canvasTab === "nodes", onPick: () => ui.setCanvasTab("nodes") },
-      { id: "models", label: "Modèles", color: DOT.pink, active: ui.canvasTab === "models", onPick: () => ui.setCanvasTab("models") },
-    ],
-  };
+  const toReview = project?.sequences.reduce((n, s) => n + s.shots.filter((sh) => sh.status === "to_review").length, 0) ?? 0;
   const badges: Record<string, { n: number; title: string }> = {
     "/storyboard": { n: toReview, title: `${toReview} plan${toReview > 1 ? "s" : ""} à valider` },
   };
@@ -103,13 +72,11 @@ export function AppSidebar() {
         </button>
       </div>
 
-      {/* Menu: the views. */}
-      <nav className="shrink-0 px-3 pt-5 pb-3">
+      {/* Menu: the three views. */}
+      <nav className="shrink-0 px-3 pt-5 pb-4">
         <SectionLabel collapsed={collapsed}>Menu</SectionLabel>
         <ul className="space-y-1">
           {VIEWS.map((v) => {
-            const active = pathname.startsWith(v.href);
-            const children = active ? subs[v.href] : undefined;
             const badge = badges[v.href];
             return (
               <li key={v.href}>
@@ -118,28 +85,9 @@ export function AppSidebar() {
                   href={v.href}
                   icon={v.icon}
                   label={v.label}
-                  active={active}
+                  active={pathname.startsWith(v.href)}
                   badge={badge && badge.n > 0 ? badge : undefined}
-                  unfolded={children ? unfolded : undefined}
-                  onToggle={() => setUnfolded((u) => !u)}
                 />
-                {children && unfolded && (
-                  <ul className="mt-1 space-y-0.5">
-                    {children.map((s) => (
-                      <li key={s.id}>
-                        <SubRow
-                          sub={s}
-                          collapsed={collapsed}
-                          onPick={() => {
-                            s.onPick();
-                            // Reduced: the section shows once the sidebar is open again.
-                            if (collapsed) ui.setSidebarCollapsed(false);
-                          }}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </li>
             );
           })}
@@ -150,10 +98,17 @@ export function AppSidebar() {
       <div ref={setSlot} className={cn("flex min-h-0 flex-1 flex-col border-t empty:border-t-0", collapsed && "hidden")} />
       {collapsed && <div className="flex-1" />}
 
-      {/* Other. */}
+      {/* Other: the projects, the phone. */}
       <div className="relative shrink-0 border-t px-3 pt-4 pb-4">
         <SectionLabel collapsed={collapsed}>Autre</SectionLabel>
-        <Row collapsed={collapsed} icon={Smartphone} label="Sur mobile" active={mobileCard} onClick={() => setMobileCard((o) => !o)} />
+        <ul className="space-y-1">
+          <li>
+            <Row collapsed={collapsed} href="/projects" icon={LayoutGrid} label="Projets" active={pathname.startsWith("/projects")} />
+          </li>
+          <li>
+            <Row collapsed={collapsed} icon={Smartphone} label="Sur mobile" active={mobileCard} onClick={() => setMobileCard((o) => !o)} />
+          </li>
+        </ul>
         {mobileCard && <MobileAccessCard onClose={closeMobileCard} className="absolute bottom-3 left-full z-50 ml-3" />}
       </div>
     </aside>
@@ -193,8 +148,6 @@ function Row({
   label,
   active,
   badge,
-  unfolded,
-  onToggle,
   onClick,
 }: {
   collapsed: boolean;
@@ -203,9 +156,6 @@ function Row({
   label: string;
   active: boolean;
   badge?: { n: number; title: string };
-  /** Defined when the row has sections: whether they show. */
-  unfolded?: boolean;
-  onToggle?: () => void;
   onClick?: () => void;
 }) {
   const cls = cn(
@@ -227,55 +177,17 @@ function Row({
         <>
           <span className="min-w-0 flex-1 truncate text-left">{label}</span>
           {badge && <Badge {...badge} />}
-          {unfolded !== undefined &&
-            (unfolded ? <ChevronUp className="size-3.5 text-muted-foreground" /> : <ChevronDown className="size-3.5 text-muted-foreground" />)}
         </>
       )}
     </>
   );
-  // The open view: a click folds or unfolds its sections.
-  if (href && !(active && onToggle)) {
-    return (
-      <Link href={href} className={cls} aria-current={active ? "page" : undefined}>
-        {body}
-      </Link>
-    );
-  }
-  return (
-    <button
-      type="button"
-      className={cls}
-      onClick={active && onToggle ? onToggle : onClick}
-      aria-current={href && active ? "page" : undefined}
-      aria-expanded={unfolded}
-    >
+  return href ? (
+    <Link href={href} className={cls} aria-current={active ? "page" : undefined}>
       {body}
-    </button>
-  );
-}
-
-function SubRow({ sub, collapsed, onPick }: { sub: Sub; collapsed: boolean; onPick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onPick}
-      aria-pressed={sub.active}
-      className={cn(
-        "group relative flex items-center rounded-xl text-[13px] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
-        collapsed ? "mx-auto size-9 justify-center hover:ring-1 hover:ring-border" : "h-9 w-full gap-3.5 pr-3 pl-[44px]",
-        sub.active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-        collapsed && sub.active && "ring-1 ring-border",
-      )}
-    >
-      <span className={cn("size-2 shrink-0 rounded-full", !sub.active && "opacity-60")} style={{ background: sub.color }} />
-      {collapsed ? (
-        <Bubble>{sub.label}</Bubble>
-      ) : (
-        <>
-          <span className="min-w-0 flex-1 truncate text-left">{sub.label}</span>
-          {sub.count !== undefined && <span className="font-mono text-[11px] text-muted-foreground">{sub.count}</span>}
-        </>
-      )}
+    </Link>
+  ) : (
+    <button type="button" className={cls} onClick={onClick} aria-pressed={active}>
+      {body}
     </button>
   );
 }

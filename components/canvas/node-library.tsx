@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { GROUP } from "./graph-nodes";
 import { Badges, KIND_LABEL, price } from "./model-picker";
 import { NODE_SHORTCUTS } from "./shortcuts";
-import { SidePanel } from "@/components/shell/side-panel";
+import { SidePanel, SideSwitch } from "@/components/shell/side-panel";
 import { useUiStore } from "@/lib/store/ui-store";
 
 /** Drag payload: "nodeType", or "nodeType|modelId" for a model dragged from the Models tab. */
@@ -64,11 +64,21 @@ type OnAdd = (type: NodeType, modelId?: string) => void;
  * right node with that model already chosen; search the Atlas catalog.
  */
 export function NodeLibrary({ onAdd }: { onAdd: OnAdd }) {
-  // Nodes or models: picked under « Canvas » in the sidebar menu.
   const tab = useUiStore((s) => s.canvasTab);
+  const setTab = useUiStore((s) => s.setCanvasTab);
   const [q, setQ] = useState("");
   return (
-    <SidePanel label={tab === "nodes" ? "Nodes" : "Modèles"} className="pt-3">
+    <SidePanel label={tab === "nodes" ? "Nodes" : "Modèles"} className="pt-4">
+      <div className="px-3">
+        <SideSwitch
+          tabs={[
+            { id: "nodes", label: "Nodes" },
+            { id: "models", label: "Modèles" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
       <div className="mx-3 mb-1 flex items-center gap-1.5 rounded-lg bg-surface-2/60 px-2.5">
         <Search className="size-3 text-muted-foreground" />
         <input

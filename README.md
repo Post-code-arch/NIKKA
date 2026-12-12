@@ -110,7 +110,7 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 
 ### Sidebar (ordinateur)
 
-À gauche, sur toute la hauteur : le **menu** (Projets, Brief, Storyboard, Canvas), puis le contenu de la vue ouverte : **Brief** (le brief), **Storyboard** (Plans : le sommaire, un clic amène au plan ; ou Bible : les références), **Canvas** (Nodes ou Modèles). Plans/Bible et Nodes/Modèles se choisissent sous la vue, dans le menu. En bas, **Autre** → **Sur mobile** (l'adresse et le QR code pour le téléphone). Le double chevron en haut réduit la sidebar en barre d'icônes (libellés au survol).
+À gauche, sur toute la hauteur : le **menu** des trois vues (Brief, Storyboard, Canvas), puis le contenu de la vue ouverte : **Brief** (le brief), **Storyboard** (Plans : le sommaire, un clic amène au plan ; ou Bible : les références), **Canvas** (Nodes ou Modèles). En bas, **Autre** → **Projets** et **Sur mobile** (l'adresse et le QR code pour le téléphone). Le double chevron en haut réduit la sidebar en barre d'icônes (libellés au survol).
 
 ### Sur téléphone
 

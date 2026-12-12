@@ -2,7 +2,7 @@
 
 import { BibleBody } from "@/components/bible/bible-panel";
 import { Thumb } from "@/components/bible/view-thumb";
-import { SideLabel, SidePanel } from "@/components/shell/side-panel";
+import { SidePanel, SideSwitch } from "@/components/shell/side-panel";
 import type { ShotStatus } from "@/db/schema";
 import type { ProjectTree } from "@/lib/projects/queries";
 import { useProjectStore } from "@/lib/store/project-store";
@@ -20,26 +20,24 @@ const STATUS_COLOR: Record<ShotStatus, string> = {
 
 /**
  * Storyboard's part of the sidebar (desktop): the plan list to move around a long
- * storyboard, or the bible (picked under « Storyboard » in the sidebar menu).
+ * storyboard, or the bible.
  */
 export function StoryboardSide() {
   const project = useProjectStore((s) => s.project);
   const tab = useUiStore((s) => s.storyboardTab);
+  const setTab = useUiStore((s) => s.setStoryboardTab);
   if (!project) return null;
-  const seconds = project.sequences.reduce((n, s) => n + s.shots.reduce((m, sh) => m + sh.durationSec, 0), 0);
   return (
     <SidePanel label={tab === "bible" ? "Bible" : "Plans"} className="px-3 pt-4 pb-2">
-      {tab === "bible" ? (
-        <BibleBody />
-      ) : (
-        <>
-          <SideLabel className="flex items-baseline justify-between">
-            <span>Plans</span>
-            <span className="font-mono tracking-normal normal-case">{Math.round(seconds)} s</span>
-          </SideLabel>
-          <PlanList project={project} />
-        </>
-      )}
+      <SideSwitch
+        tabs={[
+          { id: "plans", label: "Plans", count: project.sequences.reduce((n, s) => n + s.shots.length, 0) },
+          { id: "bible", label: "Bible", count: project.references.filter((r) => r.scope === "bible").length },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === "bible" ? <BibleBody hideTitle /> : <PlanList project={project} />}
     </SidePanel>
   );
 }

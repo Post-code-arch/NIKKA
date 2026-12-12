@@ -59,7 +59,7 @@ function NewReferenceForm({ projectId, onCreated }: { projectId: string; onCreat
  * list (click: detail, drag: link in the canvas), selection tester.
  * Shown in the storyboard's side panel (desktop) or as a sheet (phone).
  */
-export function BibleBody({ onCollapse }: { onCollapse?: () => void }) {
+export function BibleBody({ onCollapse, hideTitle }: { onCollapse?: () => void; hideTitle?: boolean }) {
   const project = useProjectStore((s) => s.project);
   const refresh = useProjectStore((s) => s.refresh);
   const [creating, setCreating] = useState(false);
@@ -71,9 +71,13 @@ export function BibleBody({ onCollapse }: { onCollapse?: () => void }) {
   return (
     <>
       <div className="mb-2 flex items-center justify-between px-1">
-        <span className="flex items-center gap-1.5 text-xs font-medium">
-          <Library className="size-3.5" /> Bible <span className="font-mono text-muted-foreground">{refs.length}</span>
-        </span>
+        {hideTitle ? (
+          <span className="text-[11px] text-muted-foreground">Personnages, lieux, objets, looks</span>
+        ) : (
+          <span className="flex items-center gap-1.5 text-xs font-medium">
+            <Library className="size-3.5" /> Bible <span className="font-mono text-muted-foreground">{refs.length}</span>
+          </span>
+        )}
         <div className="flex gap-1">
           <IconPill aria-label="Nouvelle référence" className="size-7" onClick={() => setCreating((c) => !c)}>
             <Plus />
