@@ -27,6 +27,7 @@ import { ModelPicker } from "@/components/canvas/model-picker";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useUiStore } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
 
 const PART_COLOR: Record<string, string> = {
   descriptor: "var(--tag-character)",
@@ -38,10 +39,12 @@ const PART_COLOR: Record<string, string> = {
 function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="mb-4">
-      <div className="mb-1.5 flex items-center justify-between">
-        <h3 className="text-[11px] text-muted-foreground">{title}</h3>
-        {aside && <span className="text-[11px] text-foreground/80">{aside}</span>}
-      </div>
+      {(title || aside) && (
+        <div className="mb-1.5 flex items-center justify-between">
+          <h3 className="text-[11px] text-muted-foreground">{title}</h3>
+          {aside && <span className="text-[11px] text-foreground/80">{aside}</span>}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -85,13 +88,18 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
   const selectShot = useUiStore((s) => s.selectShot);
   const refresh = useProjectStore((s) => s.refresh);
   const modelsData = useModels();
+  // Phones: scale, angle and movement as drop-down menus (the tile grids fill the screen).
+  const mobile = useIsMobile();
   const [preview, setPreview] = useState<ShotPromptPreview | null>(null);
 
   const located = project.sequences
     .flatMap((seq, i) => seq.shots.map((sh, j) => ({ sh, number: `${i + 1}.${j + 1}` })))
     .find((x) => x.sh.id === selectedShotId);
   const shot = located?.sh;
-  const camera: CameraAttrs = shot?.camera?.value ?? DEFAULT_CAMERA;
+  // Shown at once and used as the base of the next change: two quick changes never overwrite each other.
+  const [optimistic, setOptimistic] = useState<{ shotId: string; camera: CameraAttrs } | null>(null);
+  const savedCamera: CameraAttrs = shot?.camera?.value ?? DEFAULT_CAMERA;
+  const camera: CameraAttrs = optimistic && optimistic.shotId === shot?.id ? optimistic.camera : savedCamera;
   const { keyframe, video } = defaultModels(modelsData?.models, project.settings);
   const videoModel = modelsData?.models.find((m) => m.id === video);
 
@@ -117,8 +125,11 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
     const next: CameraAttrs = { ...camera, ...patch };
     // Remove optional fields set to undefined.
     for (const k of Object.keys(next) as (keyof CameraAttrs)[]) if (next[k] === undefined) delete next[k];
+    setOptimistic({ shotId: shot.id, camera: next });
     await api(`/api/shots/${shot.id}`, { method: "PATCH", body: { camera: { value: next, origin: "validated" } } });
     await refresh();
+    // Saved: the shot shows it now (unless another change is already on its way).
+    setOptimistic((o) => (o && o.camera === next ? null : o));
   };
   const setRefIds = async (refIds: string[]) => {
     await api(`/api/shots/${shot.id}`, { method: "PATCH", body: { refIds } });
@@ -147,6 +158,38 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-3">
+        {mobile && (
+          <Section title="Caméra">
+            <div className="space-y-1.5">
+              <MobileChoice
+                label="Échelle"
+                icon={<ScaleIcon scale={camera.scale} className="size-6" />}
+                value={camera.scale}
+                options={SCALE_ORDER.map((s) => ({ value: s, label: SCALE_LABEL[s] }))}
+                onChange={(scale) => void setCamera({ scale })}
+              />
+              <MobileChoice
+                label="Angle"
+                icon={<AngleIcon angle={camera.angle} className="size-6" />}
+                value={camera.angle}
+                options={ANGLE_ORDER.map((a) => ({ value: a, label: ANGLE_LABEL[a] }))}
+                onChange={(angle) => void setCamera({ angle })}
+              />
+              <MobileChoice
+                label="Mouvement"
+                icon={<MovementIcon movement={camera.movement} className="size-6" />}
+                value={camera.movement}
+                options={MOVEMENT_ORDER.map((m) => ({
+                  value: m,
+                  label: MOVEMENT_LABEL[m] + (supportsMovement(videoModel?.camera, m) ? "" : "  ⚠ non supporté par le modèle vidéo"),
+                }))}
+                onChange={(movement) => void setCamera({ movement })}
+              />
+            </div>
+          </Section>
+        )}
+
+        {!mobile && (
         <Section title="Échelle" aside={SCALE_LABEL[camera.scale]}>
           <div className="grid grid-cols-3 gap-1">
             {SCALE_ORDER.map((s) => (
@@ -158,6 +201,9 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
           </div>
         </Section>
 
+        )}
+
+        {!mobile && (
         <Section title="Angle" aside={ANGLE_LABEL[camera.angle]}>
           <div className="grid grid-cols-5 gap-1">
             {ANGLE_ORDER.map((a) => (
@@ -168,8 +214,10 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
           </div>
         </Section>
 
-        <Section title="Mouvement" aside={MOVEMENT_LABEL[camera.movement]}>
-          <div className="grid grid-cols-6 gap-1">
+        )}
+
+        <Section title={mobile ? "" : "Mouvement"} aside={mobile ? undefined : MOVEMENT_LABEL[camera.movement]}>
+          <div className={cn("grid grid-cols-6 gap-1", mobile && "hidden")}>
             {MOVEMENT_ORDER.map((m) => (
               <Tile
                 key={m}
@@ -312,5 +360,39 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
         )}
       </div>
     </aside>
+  );
+}
+
+/** Phones: one camera setting as a drop-down, with the chosen value's pictogram. */
+function MobileChoice<T extends string>({
+  label,
+  icon,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 rounded-md bg-surface-2 py-1 pr-1 pl-2">
+      <span className="grid size-8 shrink-0 place-items-center text-foreground">{icon}</span>
+      <span className="w-20 shrink-0 text-[11px] text-muted-foreground">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="h-9 min-w-0 flex-1 rounded-md bg-surface px-2 text-xs outline-none"
+        aria-label={label}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

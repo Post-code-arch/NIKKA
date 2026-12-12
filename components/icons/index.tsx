@@ -79,8 +79,9 @@ function starContour(cx: number, cy: number, s: number, { tip, w0, slope, e, d }
   }
   return `${path}Z`;
 }
-const STAR_OUT: StarContour = { tip: 1, w0: 0.052, slope: 0.262, e: 0.07, d: 0.17 };
-const STAR_IN: StarContour = { tip: 0.53, w0: 0.037, slope: 0.27, e: 0.065, d: 0.075 };
+// Rounded inside: soft crooks between spikes, a counter with round corners and tips.
+const STAR_OUT: StarContour = { tip: 1, w0: 0.052, slope: 0.262, e: 0.07, d: 0.26 };
+const STAR_IN: StarContour = { tip: 0.53, w0: 0.037, slope: 0.27, e: 0.085, d: 0.17 };
 
 /** Solid star (small sizes). */
 const star = (cx: number, cy: number, s: number) => starContour(cx, cy, s, STAR_OUT);
