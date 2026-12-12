@@ -35,3 +35,11 @@ Trois couches côte à côte, de la plus sombre (au fond) à la plus avancée :
 3. **La vue** : une feuille en relief (bord, coins arrondis, ombre portée sur le panneau, `view-sheet`).
 
 Chaque vue écrit son contenu dans un `SidePanel`, envoyé dans le panneau par un portail (l'état reste dans la vue). Une page sans `SidePanel` (Projets) n'a pas de panneau. Masqué, le panneau revient par l'icône de la vue ouverte ou le bouton en bas du rail (préférence retenue). `--sidebar-w` donne la largeur rail + panneau pour ce qui est placé à côté. Sur téléphone : ni rail ni panneau (barre d'onglets en bas ; le brief s'empile en carte, la bible s'ouvre en feuille).
+
+## Icônes : angles d'intersection arrondis (règle de design globale)
+
+Tout angle **intérieur** d'une icône est arrondi : là où deux traits se croisent ou se rejoignent (X, +, T), à l'intérieur d'un coin (chevrons, coche, cadres), au creux d'une pointe de flèche, dans les contreformes (trous). Les coins **extérieurs** et les bouts de trait restent vifs (coupés net). Plus l'angle est aigu, plus l'arrondi va loin : les pointes de flèche se fondent dans leur tige.
+
+- Rayon **1,2** (sur la grille de 24, trait de 2), `ROUND` dans `components/icons/index.tsx`. Dans une contreforme étroite, le rayon est plafonné à 0,6 × son rayon inscrit, pour qu'elle s'arrondisse au lieu de se boucher (perforations de Film, canal de Copy). Exception par icône dans `ROUND_BY_ICON` (Wallet : 0,9, à cause des passages autour de l'onglet).
+- Rien n'est dessiné à la main : `scripts/round-icons.ts` ferme l'encre de chaque icône (dilatation puis érosion du même rayon, morceau par morceau pour ne jamais souder deux formes voisines) et écrit ce que ça ajoute dans `components/icons/joins.generated.ts`, dessiné par-dessus l'icône. Après avoir modifié ou ajouté une icône : `npm run icons:joins`. Un test vérifie que le fichier généré correspond aux dessins actuels ; tant qu'il est périmé, l'icône modifiée s'affiche sans arrondis.
+- Les étoiles (génération) gardent leur dessin mesuré, déjà arrondi au creux : hors règle.
