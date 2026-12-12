@@ -185,7 +185,7 @@ export function BiblePanel() {
     );
   }
   return (
-    <aside className="island pointer-events-auto fixed inset-x-2 top-14 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex flex-col p-2" aria-label="Bible">
+    <aside className="island pointer-events-auto fixed inset-x-2 top-14 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex flex-col p-2" aria-label="Bible">
       <BibleBody onCollapse={() => setOpen(false)} />
     </aside>
   );

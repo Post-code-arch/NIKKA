@@ -146,7 +146,7 @@ export function ShotInspector({ project }: { project: ProjectTree }) {
   const bible = project.references.filter((r) => r.scope === "bible");
 
   return (
-    <aside className="island pointer-events-auto absolute top-3 right-4 bottom-4 z-20 flex w-[340px] flex-col max-md:fixed max-md:inset-x-2 max-md:top-14 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:w-auto">
+    <aside className="island pointer-events-auto absolute top-3 right-4 bottom-4 z-20 flex w-[340px] flex-col max-md:fixed max-md:inset-x-2 max-md:top-14 max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:w-auto">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <span className="text-xs">
           Plan <span className="font-mono">{located?.number}</span>
