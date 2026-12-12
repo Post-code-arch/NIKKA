@@ -194,29 +194,54 @@ function TimelineBlock({ shot, number, project, handle, picked, onTogglePick }: 
 
 function EmptyState() {
   const createProject = useProjectStore((s) => s.createProject);
+  const selectProject = useProjectStore((s) => s.selectProject);
+  const projects = useProjectStore((s) => s.projects);
   const [name, setName] = useState("");
+  // Most recent first: the phone's home-screen app starts here with no project open.
+  const recent = [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 5);
   return (
     <div className="grid flex-1 place-items-center">
-      <form
-        className="island w-80 max-w-[calc(100vw-1.5rem)] p-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim()) void createProject(name.trim());
-        }}
-      >
-        <h1 className="mb-1 text-sm font-medium">Nouveau projet</h1>
-        <p className="mb-3 text-xs text-muted-foreground">Ou choisis un projet existant dans le menu du haut.</p>
-        <input
-          autoFocus
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Nom du projet"
-          className="mb-3 h-9 w-full rounded-md bg-surface-2 px-2 text-xs outline-none placeholder:text-muted-foreground/60"
-        />
-        <Button className="w-full" type="submit" disabled={!name.trim()}>
-          <FolderPlus /> Créer le projet
-        </Button>
-      </form>
+      <div className="island w-80 max-w-[calc(100vw-1.5rem)] p-4">
+        {recent.length > 0 && (
+          <>
+            <h1 className="mb-2 text-sm font-medium">Ouvrir un projet</h1>
+            <ul className="mb-4 space-y-1">
+              {recent.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => void selectProject(p.id)}
+                    className="flex h-10 w-full items-center gap-2 rounded-md bg-surface-2 px-3 text-left text-xs hover:bg-surface-3"
+                  >
+                    <Clapperboard className="size-3.5 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{p.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim()) void createProject(name.trim());
+          }}
+        >
+          <h2 className="mb-1 text-sm font-medium">Nouveau projet</h2>
+          {recent.length === 0 && <p className="mb-3 text-xs text-muted-foreground">Ou choisis un projet existant dans le menu du haut.</p>}
+          <input
+            // No keyboard popping up on the phone when there are projects to pick.
+            autoFocus={recent.length === 0}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Nom du projet"
+            className="mb-3 h-9 w-full rounded-md bg-surface-2 px-2 text-xs outline-none placeholder:text-muted-foreground/60"
+          />
+          <Button className="w-full" type="submit" disabled={!name.trim()}>
+            <FolderPlus /> Créer le projet
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }
