@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "@/components/icons";
 import type { BriefImage, DigestState } from "@/lib/digester/schemas";
 import { assetUrl } from "@/lib/store/api";
 import { cn } from "@/lib/utils";

@@ -15,7 +15,7 @@ import {
   type Edge,
   type Node,
 } from "@xyflow/react";
-import { BoxSelect, Copy, Crosshair, Grid2x2, Keyboard, Minus, Plus, Trash2, X } from "lucide-react";
+import { BoxSelect, Copy, Crosshair, Grid2x2, Keyboard, Minus, Plus, Trash2, X } from "@/components/icons";
 import { GradientEdge } from "@/components/nodes/gradient-edge";
 import { IconPill, Island, Pill } from "@/components/ui/pill";
 import type { NodeRun } from "@/db/schema";

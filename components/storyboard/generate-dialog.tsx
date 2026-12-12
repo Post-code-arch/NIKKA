@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Loader2, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Loader2, Sparkles, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconPill } from "@/components/ui/pill";
 import type { Shot, Take } from "@/db/schema";

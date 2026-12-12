@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, ChevronLeft, Clapperboard, Film, Image as ImageIcon, Layers, LayoutPanelLeft, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type LucideIcon } from "lucide-react";
+import { Ban, ChevronLeft, Clapperboard, Film, Image as ImageIcon, Layers, LayoutPanelLeft, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type Icon as LucideIcon } from "@/components/icons";
 import type { CatalogItem, ModelCaps } from "@/app/api/models/catalog/route";
 import { IconPill } from "@/components/ui/pill";
 import { NODE_ORDER, NODE_SPECS, PORT_COLOR, type NodeType } from "@/lib/graph/types";

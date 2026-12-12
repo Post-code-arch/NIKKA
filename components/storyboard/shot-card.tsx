@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Check, Clapperboard, Film, GripVertical, Image as ImageIcon, Loader2, Pencil, Scissors, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Clapperboard, Film, GripVertical, Image as ImageIcon, Loader2, Pencil, Scissors, Sparkles, Trash2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconPill } from "@/components/ui/pill";
 import type { ShotStatus, Take } from "@/db/schema";

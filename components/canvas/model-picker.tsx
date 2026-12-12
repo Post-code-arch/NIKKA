@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Loader2, Plus, Search, X } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Search, X } from "@/components/icons";
 import { IconPill } from "@/components/ui/pill";
 import type { CatalogItem, ModelCaps } from "@/app/api/models/catalog/route";
 import type { ModelKind } from "@/lib/models/types";

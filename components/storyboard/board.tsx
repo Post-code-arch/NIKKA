@@ -12,7 +12,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, horizontalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Clapperboard, Film, FolderPlus, Image as ImageIcon, LayoutGrid, Pencil, Play, Plus, Rows3, X } from "lucide-react";
+import { Clapperboard, Film, FolderPlus, Image as ImageIcon, LayoutGrid, Pencil, Play, Plus, Rows3, X } from "@/components/icons";
 import { CornerStats } from "@/components/shell/corner-stats";
 import { Button } from "@/components/ui/button";
 import { Island, Pill } from "@/components/ui/pill";

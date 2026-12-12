@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import type { NodeProps } from "@xyflow/react";
-import { AlertTriangle, ArrowRightToLine, Check, Film, ImagePlus, Layers, Loader2, Lock, LockOpen, Minus, Plus, Sparkles, SquareStack, Wand2, X } from "lucide-react";
+import { AlertTriangle, ArrowRightToLine, Check, Film, ImagePlus, Layers, Loader2, Lock, LockOpen, Minus, Plus, Sparkles, SquareStack, Wand2, X } from "@/components/icons";
 import { NodeCard, NodeChip, NodeField, NodePanel, NodeValue } from "@/components/nodes/node-card";
 import { Port } from "@/components/nodes/port";
 import { Thumb } from "@/components/bible/view-thumb";

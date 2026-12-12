@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { Pause, Play, SkipBack, SkipForward, X } from "@/components/icons";
 import { IconPill } from "@/components/ui/pill";
 import type { Take } from "@/db/schema";
 import type { ProjectTree, SequenceTree } from "@/lib/projects/queries";

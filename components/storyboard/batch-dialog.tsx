@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, Loader2, Sparkles } from "@/components/icons";
 import { Modal } from "@/components/bible/reference-detail";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/cost/estimate";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, FlipHorizontal2, Loader2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, FlipHorizontal2, Loader2, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconPill, Pill } from "@/components/ui/pill";
 import type { ComposeLayer, ComposeView } from "@/lib/graph/compose";

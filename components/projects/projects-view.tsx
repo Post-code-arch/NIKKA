@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Download, FolderOpen, Loader2, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, Wallet } from "lucide-react";
+import { Copy, Download, FolderOpen, Loader2, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, Wallet } from "@/components/icons";
 import { Logo } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { IconPill, Pill } from "@/components/ui/pill";

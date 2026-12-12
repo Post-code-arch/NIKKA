@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, FlaskConical, Library, Plus } from "lucide-react";
+import { ChevronLeft, FlaskConical, Library, Plus } from "@/components/icons";
 import { IconPill, Pill } from "@/components/ui/pill";
 import type { ReferenceTag } from "@/db/schema";
 import { TAG_COLOR_VAR, TAG_LABEL, TAG_ORDER } from "@/lib/refs/views";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, X } from "lucide-react";
+import { AlertTriangle, Check, X } from "@/components/icons";
 import { AngleIcon, MovementIcon, ScaleIcon } from "@/components/camera/icons";
 import { Thumb } from "@/components/bible/view-thumb";
 import { IconPill, Pill } from "@/components/ui/pill";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Check, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Loader2, RotateCcw, Sparkles } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import type { ReferenceVariant } from "@/db/schema";

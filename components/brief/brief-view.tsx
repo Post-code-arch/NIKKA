@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowRight, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from "@/components/icons";
 import { BriefImages, entityOfImage } from "./brief-images";
 import { LlmPicker } from "./llm-picker";
 import { ProductionPanel } from "@/components/production/production-panel";

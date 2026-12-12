@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Loader2, Plus, Search } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Search } from "@/components/icons";
 import { api } from "@/lib/store/api";
 import { cn } from "@/lib/utils";
 

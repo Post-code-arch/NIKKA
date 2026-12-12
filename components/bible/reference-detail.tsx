@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "@/components/icons";
 import { IconPill, Pill } from "@/components/ui/pill";
 import type { Asset, RefGeneration, Reference, ReferenceVariant, RefView } from "@/db/schema";
 import { TAG_COLOR_VAR, TAG_LABEL, VIEW_LABEL, VIEWS_BY_TAG } from "@/lib/refs/views";

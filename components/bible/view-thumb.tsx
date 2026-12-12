@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "@/components/icons";
 import { assetUrl } from "@/lib/store/api";
 import { cn } from "@/lib/utils";
 

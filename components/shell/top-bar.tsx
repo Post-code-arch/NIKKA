@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, LayoutGrid, Loader2, Play, Plus, Upload, Wallet, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, LayoutGrid, Loader2, Play, Plus, Upload, Wallet, X } from "@/components/icons";
 import { IconPill, Island, Pill, pillClass } from "@/components/ui/pill";
 import { formatUsd } from "@/lib/cost/estimate";
 import { inFlightCount, useProjectStore } from "@/lib/store/project-store";

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Asterisk } from "lucide-react";
+import { Asterisk } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**

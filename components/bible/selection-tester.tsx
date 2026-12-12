@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FlaskConical, X } from "lucide-react";
+import { FlaskConical, X } from "@/components/icons";
 import { IconPill } from "@/components/ui/pill";
 import type { Reference, ReferenceVariant } from "@/db/schema";
 import { ANGLE_LABEL, SCALE_LABEL } from "@/lib/camera/labels";
