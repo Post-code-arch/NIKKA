@@ -209,8 +209,15 @@ function ProjectCardView({
 
   const over = c.budgetUsd !== null && c.spentUsd > c.budgetUsd;
   return (
-    <div className={cn("island group relative flex flex-col overflow-hidden p-0", current && "ring-1 ring-foreground/40")} data-project={c.name}>
-      <button type="button" onClick={onOpen} className="relative block aspect-video w-full overflow-hidden bg-surface-2" aria-label={`Ouvrir ${c.name}`}>
+    // No overflow-hidden on the card: it would cut the actions menu. The card with an
+    // open menu goes above its neighbours (each island is its own stacking context).
+    <div className={cn("island group relative flex flex-col p-0", current && "ring-1 ring-foreground/40", menu && "z-30")} data-project={c.name}>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="relative block aspect-video w-full overflow-hidden rounded-t-[inherit] bg-surface-2"
+        aria-label={`Ouvrir ${c.name}`}
+      >
         {c.coverAssetId ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={assetUrl(c.coverAssetId)} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
