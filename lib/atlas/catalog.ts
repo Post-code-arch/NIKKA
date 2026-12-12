@@ -21,7 +21,9 @@ export async function listModels(): Promise<CatalogModel[]> {
   if (isMockMode()) return MOCK_CATALOG;
   if (cache && Date.now() - cache.at < TTL_MS) return cache.models;
   const res = await atlasJson(CatalogResponseSchema, "/models", { auth: false });
-  const models = res.data.filter((m) => m.display_console !== false);
+  // Media models Atlas hides from its console stay hidden; LLMs do not (Atlas hides
+  // every Claude model there, yet they are served by the chat API).
+  const models = res.data.filter((m) => m.display_console !== false || m.type === "Text");
   cache = { at: Date.now(), models };
   return models;
 }

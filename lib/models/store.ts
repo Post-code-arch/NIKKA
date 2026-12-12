@@ -93,7 +93,7 @@ export async function enableModel(id: string): Promise<{ media?: ModelDescriptor
   if (!kind) throw new Error(`${id} : type de modèle non pris en charge par NIKKA`);
   const { media, llm } = readStore();
   if (kind === "llm") {
-    const d = describeLlm(m as typeof m & { contextLength?: number });
+    const d = describeLlm(m);
     write({ media, llm: [...llm.filter((x) => x.id !== id), d], observed: readStore().observed });
     return { llm: d };
   }

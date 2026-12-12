@@ -74,6 +74,10 @@ export const CatalogModelSchema = z.looseObject({
   tags: z.array(z.string()).nullish(),
   categories: z.array(z.string()).nullish(),
   display_console: z.boolean().optional(),
+  /** LLMs: what they read (text, image, video…) and how much at once (tokens). */
+  input_modalities: z.array(z.string()).nullish(),
+  contextLength: z.number().nullish(),
+  priority: z.number().nullish(),
   price: z
     .looseObject({
       actual: PriceSideSchema.optional(),

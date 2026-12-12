@@ -25,6 +25,8 @@ export interface CatalogItem {
   /** From the model's schema; null when NIKKA cannot drive it. */
   caps: ModelCaps | null;
   incompatible?: string;
+  /** LLMs only: prices per million tokens, reads images, context (tokens). */
+  llm?: { inPerM: number; outPerM: number; vision: boolean; context: number | null };
 }
 
 /** Capabilities read from each schema, cached for the server's lifetime. */
@@ -46,24 +48,31 @@ async function capsOf(m: CatalogModel) {
   return out;
 }
 
-/** Search the Atlas catalog for one or several kinds (t2i, i2i, t2v, i2v, llm). */
+/**
+ * Search the Atlas catalog for one or several kinds (t2i, i2i, t2v, i2v, llm).
+ * LLMs alone come whole (no schema to read, ~120 entries): the brief lists them all.
+ * "Text" models that answer with images (GPT Image, Gemini … Image) are not LLMs here.
+ */
 export const GET = handle(async (req: Request) => {
   const params = new URL(req.url).searchParams;
   const kinds = (params.get("kind") ?? "").split(",").filter(Boolean);
   const q = (params.get("q") ?? "").trim().toLowerCase();
   if (isMockMode()) return json({ mock: true, items: [] as CatalogItem[] });
   const enabled = new Set([...availableModels().map((m) => m.id), ...availableLlms().map((m) => m.id)]);
+  const llmsOnly = kinds.length === 1 && kinds[0] === "llm";
   const found = (await listModels())
     .filter((m) => kinds.includes(classify(m) ?? ""))
+    .filter((m) => !(classify(m) === "llm" && /image/.test(m.model)))
     .filter((m) => !q || `${m.model} ${m.displayName ?? ""}`.toLowerCase().includes(q))
-    .sort((a, b) => Number((b as { priority?: number }).priority ?? 0) - Number((a as { priority?: number }).priority ?? 0))
-    .slice(0, 40);
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+    .slice(0, llmsOnly ? 500 : 40);
   const items = await Promise.all(
     found.map(async (m): Promise<CatalogItem> => {
       const kind = classify(m)!;
       const llm = kind === "llm" ? ((m.price?.actual ?? m.price?.origin) as { output_price?: string } | undefined) : undefined;
       const price = llm ? { usd: Number(llm.output_price ?? NaN), unit: "M tokens (sortie)" } : unitPrice(m);
       const caps = kind === "llm" ? { caps: {} } : await capsOf(m);
+      const side = (m.price?.actual ?? m.price?.origin ?? {}) as { input_price?: string; output_price?: string };
       return {
         id: m.model,
         label: m.displayName || m.model,
@@ -74,6 +83,16 @@ export const GET = handle(async (req: Request) => {
         enabled: enabled.has(m.model),
         tags: (m.tags ?? []).slice(0, 3),
         ...caps,
+        ...(kind === "llm"
+          ? {
+              llm: {
+                inPerM: Number(side.input_price ?? 0) || 0,
+                outPerM: Number(side.output_price ?? 0) || 0,
+                vision: (m.input_modalities ?? []).includes("image"),
+                context: m.contextLength ?? null,
+              },
+            }
+          : {}),
       };
     }),
   );

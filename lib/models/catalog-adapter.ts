@@ -309,13 +309,13 @@ export function entryFromDescriptor(d: ModelDescriptor): ModelEntry {
 }
 
 /** LLM price from the catalog ("flat" per million tokens). */
-export function describeLlm(m: CatalogModel & { contextLength?: number }): LlmDescriptor {
+export function describeLlm(m: CatalogModel): LlmDescriptor {
   const side = (m.price?.actual ?? m.price?.origin ?? {}) as { input_price?: string | number; output_price?: string | number };
   return {
     id: m.model,
     label: m.displayName || m.model,
     inputUsdPerM: Number(side.input_price ?? 0) || 0,
     outputUsdPerM: Number(side.output_price ?? 0) || 0,
-    contextLength: m.contextLength,
+    contextLength: m.contextLength ?? undefined,
   };
 }
