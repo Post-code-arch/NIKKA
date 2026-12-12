@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { ChevronsLeft, ChevronsRight, Clapperboard, Grid2x2, LayoutGrid, Smartphone, Type, type Icon } from "@/components/icons";
+import { Clapperboard, Grid2x2, LayoutGrid, LayoutPanelLeft, Smartphone, Type, type Icon } from "@/components/icons";
 import { MobileAccessCard } from "@/components/projects/mobile-access";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useShellStore } from "@/lib/store/shell-store";
@@ -11,129 +11,131 @@ import { useUiStore } from "@/lib/store/ui-store";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
-/** The three views: a flat menu, one row each. */
+/** The three views, one icon each in the rail. */
 const VIEWS: { href: string; label: string; icon: Icon }[] = [
   { href: "/brief", label: "Brief", icon: Type },
   { href: "/storyboard", label: "Storyboard", icon: Clapperboard },
   { href: "/canvas", label: "Canvas", icon: Grid2x2 },
 ];
 
+const ITEM = 40; // px, rail button
+const GAP = 6; // px, between rail buttons
+
 const noop = () => () => {};
 /** False on the server and during hydration: the persisted state only applies after. */
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 /**
- * Desktop sidebar, full height on the left: the menu of the three views, then the
- * open view's own content (brief, plans or bible, nodes or models), then « Autre »
- * (projects, phone). Reduces to a rail of icons with labels in bubbles. Phones use
- * the bottom tab bar instead.
+ * Desktop navigation, in layers. Layer 1, the rail: the emblem, the three views,
+ * the projects, the phone. Layer 2, the context panel: the open view's name and its
+ * own content (brief, plans or bible, nodes or models), which the view writes there
+ * with a SidePanel. Layer 3 is the view itself (see the views layout). The panel
+ * folds away on demand, and on pages that have nothing to put in it. Phones use the
+ * bottom tab bar instead.
  */
 export function AppSidebar() {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const ui = useUiStore();
-  const collapsed = hydrated && ui.sidebarCollapsed;
   const project = useProjectStore((s) => s.project);
-  const setSlot = useShellStore((s) => s.setSlot);
+  const { setSlot, panels } = useShellStore();
   const [mobileCard, setMobileCard] = useState(false);
   const closeMobileCard = useCallback(() => setMobileCard(false), []);
 
-  // Width for the rest of the layout (fixed elements placed beside the sidebar).
+  const closed = hydrated && ui.sidebarCollapsed;
+  const shown = panels > 0 && !closed;
+  // Width of the rail + panel, for what is placed beside them (fixed elements).
   useEffect(() => {
-    document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "open";
-  }, [collapsed]);
+    document.documentElement.dataset.sidebar = shown ? "open" : "collapsed";
+  }, [shown]);
 
   const current = VIEWS.findIndex((v) => pathname.startsWith(v.href));
+  const view = VIEWS[current];
   const toReview = project?.sequences.reduce((n, s) => n + s.shots.filter((sh) => sh.status === "to_review").length, 0) ?? 0;
-  const badges: Record<string, { n: number; title: string }> = {
-    "/storyboard": { n: toReview, title: `${toReview} plan${toReview > 1 ? "s" : ""} à valider` },
-  };
 
   return (
-    <aside
-      aria-label="Navigation"
-      className="side-panel relative z-30 flex h-full w-[var(--sidebar-w)] shrink-0 flex-col transition-[width] duration-200 max-md:hidden"
-    >
-      {/* Header: emblem, name, reduce. */}
-      <div className={cn("flex h-16 shrink-0 items-center border-b", collapsed ? "justify-center" : "gap-3 px-5")}>
-        {!collapsed && (
-          <Link href="/storyboard" className="flex min-w-0 flex-1 items-center gap-3" title={`NIKKA · version ${process.env.NEXT_PUBLIC_NIKKA_VERSION ?? "dev"}`}>
-            <Logo className="size-7 shrink-0" />
-            <span className="text-[15px] font-medium tracking-wide">NIKKA</span>
-            <span className="truncate font-mono text-[9px] text-muted-foreground/60">{process.env.NEXT_PUBLIC_NIKKA_VERSION?.split(" · ")[0]}</span>
-          </Link>
-        )}
-        <button
-          type="button"
-          onClick={() => ui.setSidebarCollapsed(!collapsed)}
-          aria-label={collapsed ? "Déplier la barre latérale" : "Réduire la barre latérale"}
-          className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-surface-2 hover:text-foreground"
-        >
-          {collapsed ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
-        </button>
-      </div>
+    <div className="relative z-50 flex h-full shrink-0 max-md:hidden">
+      {/* Layer 1: the rail. */}
+      <nav aria-label="Vues" className="flex w-16 flex-col items-center pb-3">
+        <Link href="/storyboard" className="mt-2 grid h-14 place-items-center" title={`NIKKA · version ${process.env.NEXT_PUBLIC_NIKKA_VERSION ?? "dev"}`}>
+          <Logo className="size-7" />
+        </Link>
 
-      {/* Menu: the three views. */}
-      <nav className="shrink-0 px-3 pt-5 pb-4">
-        <SectionLabel collapsed={collapsed}>Menu</SectionLabel>
-        <ul className="relative space-y-1">
-          {/* The open view's pill slides from row to row (rows: 40 px + 4 px gap). */}
+        <ul className="relative mt-2 flex flex-col" style={{ gap: GAP }}>
+          {/* The open view's square slides from icon to icon. */}
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute top-0 h-10 rounded-xl bg-surface-2 transition-[transform,opacity] duration-300 ease-[var(--ease-out)]",
-              collapsed ? "left-1/2 w-11 -translate-x-1/2" : "inset-x-0",
+              "pointer-events-none absolute top-0 left-0 rounded-xl bg-surface-3/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] transition-[transform,opacity] duration-300 ease-[var(--ease-out)]",
               current < 0 && "opacity-0",
             )}
-            style={{ transform: `translateY(${Math.max(current, 0) * 44}px)` }}
+            style={{ width: ITEM, height: ITEM, transform: `translateY(${Math.max(current, 0) * (ITEM + GAP)}px)` }}
           />
-          {VIEWS.map((v, i) => {
-            const badge = badges[v.href];
-            return (
-              <li key={v.href}>
-                <Row
-                  collapsed={collapsed}
-                  href={v.href}
-                  icon={v.icon}
-                  label={v.label}
-                  active={i === current}
-                  pill={false}
-                  badge={badge && badge.n > 0 ? badge : undefined}
-                />
-              </li>
-            );
-          })}
+          {VIEWS.map((v, i) => (
+            <li key={v.href}>
+              <RailItem
+                href={v.href}
+                icon={v.icon}
+                label={v.label}
+                active={i === current}
+                pill={false}
+                badge={v.href === "/storyboard" && toReview > 0 ? { n: toReview, title: `${toReview} plan${toReview > 1 ? "s" : ""} à valider` } : undefined}
+                // The open view's icon also brings a folded panel back.
+                onClick={i === current && closed ? () => ui.setSidebarCollapsed(false) : undefined}
+              />
+            </li>
+          ))}
         </ul>
+
+        <span aria-hidden className="my-4 h-px w-6 bg-border" />
+        <RailItem href="/projects" icon={LayoutGrid} label="Projets" active={pathname.startsWith("/projects")} />
+
+        <div className="flex-1" />
+        <div className="relative flex flex-col" style={{ gap: GAP }}>
+          {panels > 0 && closed && (
+            <RailItem icon={LayoutPanelLeft} label="Afficher le panneau" active={false} onClick={() => ui.setSidebarCollapsed(false)} />
+          )}
+          <RailItem icon={Smartphone} label="Sur mobile" active={mobileCard} onClick={() => setMobileCard((o) => !o)} />
+          {mobileCard && <MobileAccessCard onClose={closeMobileCard} className="absolute bottom-0 left-full z-50 ml-3" />}
+        </div>
       </nav>
 
-      {/* The open view's own content (portalled here by SidePanel). Hidden on the rail. */}
-      <div ref={setSlot} className={cn("flex min-h-0 flex-1 flex-col border-t empty:border-t-0", collapsed && "hidden")} />
-      {collapsed && <div className="flex-1" />}
-
-      {/* Other: the projects, the phone. */}
-      <div className="relative shrink-0 border-t px-3 pt-4 pb-4">
-        <SectionLabel collapsed={collapsed}>Autre</SectionLabel>
-        <ul className="space-y-1">
-          <li>
-            <Row collapsed={collapsed} href="/projects" icon={LayoutGrid} label="Projets" active={pathname.startsWith("/projects")} />
-          </li>
-          <li>
-            <Row collapsed={collapsed} icon={Smartphone} label="Sur mobile" active={mobileCard} onClick={() => setMobileCard((o) => !o)} />
-          </li>
-        </ul>
-        {mobileCard && <MobileAccessCard onClose={closeMobileCard} className="absolute bottom-3 left-full z-50 ml-3" />}
-      </div>
-    </aside>
+      {/* Layer 2: the context panel. Its slot stays mounted, even folded, for the views' portals. */}
+      <aside
+        aria-label={view ? `${view.label} : panneau` : "Panneau"}
+        aria-hidden={!shown}
+        className={cn(
+          "context-panel flex h-full flex-col overflow-hidden transition-[width,opacity] duration-200 ease-[var(--ease-out)]",
+          shown ? "w-[var(--panel-w)] opacity-100" : "pointer-events-none w-0 opacity-0",
+        )}
+      >
+        <div className="flex w-[var(--panel-w)] min-h-0 flex-1 flex-col">
+          <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
+            {view && (
+              <span className="flex h-9 min-w-0 items-center gap-2 rounded-xl bg-surface-2 px-3 text-[13px]">
+                <view.icon className="size-4 shrink-0 text-muted-foreground" />
+                <span className="truncate">{view.label}</span>
+              </span>
+            )}
+            <span className="flex-1" />
+            <button
+              type="button"
+              onClick={() => ui.setSidebarCollapsed(true)}
+              aria-label="Masquer le panneau"
+              title="Masquer le panneau"
+              className="press grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+            >
+              <LayoutPanelLeft className="size-4" />
+            </button>
+          </header>
+          <div ref={setSlot} className="flex min-h-0 flex-1 flex-col pt-4" />
+        </div>
+      </aside>
+    </div>
   );
 }
 
-function SectionLabel({ collapsed, children }: { collapsed: boolean; children: React.ReactNode }) {
-  return (
-    <div className={cn("pb-2 text-[10px] tracking-[0.16em] text-muted-foreground/70 uppercase", collapsed ? "text-center" : "px-3")}>{children}</div>
-  );
-}
-
-/** Label in a white bubble beside the rail (reduced sidebar only). */
+/** Label in a white bubble beside the rail. */
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
     <span
@@ -145,16 +147,7 @@ function Bubble({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Badge({ n, title, className }: { n: number; title: string; className?: string }) {
-  return (
-    <span title={title} className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[10px] font-medium text-background", className)}>
-      {n}
-    </span>
-  );
-}
-
-function Row({
-  collapsed,
+function RailItem({
   href,
   icon: I,
   label,
@@ -163,46 +156,42 @@ function Row({
   badge,
   onClick,
 }: {
-  collapsed: boolean;
   href?: string;
   icon: Icon;
   label: string;
   active: boolean;
-  /** Draw the active background (false: a sliding pill behind the rows does it). */
+  /** Draw the active square (false: the sliding square behind the views does it). */
   pill?: boolean;
   badge?: { n: number; title: string };
   onClick?: () => void;
 }) {
   const cls = cn(
-    "press group relative flex h-10 items-center rounded-xl text-[13px] outline-none focus-visible:ring-1 focus-visible:ring-ring",
-    collapsed ? "mx-auto w-11 justify-center" : "w-full gap-3 px-3",
-    active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-    active && pill && "bg-surface-2",
-    collapsed && !active && "hover:ring-1 hover:ring-border",
-    !collapsed && !active && "hover:bg-surface-2/50",
+    "press group relative grid place-items-center rounded-xl outline-none focus-visible:ring-1 focus-visible:ring-ring",
+    active ? "text-foreground" : "text-muted-foreground hover:bg-white/[0.05] hover:text-foreground",
+    active && pill && "bg-surface-3/80",
   );
   const body = (
     <>
-      <I className="size-[18px] shrink-0" />
-      {collapsed ? (
-        <>
-          <Bubble>{label}</Bubble>
-          {badge && <Badge key={badge.n} {...badge} className="animate-badge absolute top-1/2 left-[calc(100%+10px)] -translate-y-1/2" />}
-        </>
-      ) : (
-        <>
-          <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-          {badge && <Badge key={badge.n} {...badge} className="animate-badge" />}
-        </>
+      <I className="size-[19px]" />
+      <Bubble>{label}</Bubble>
+      {badge && (
+        <span
+          key={badge.n}
+          title={badge.title}
+          className="animate-badge absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-foreground px-1 text-[9px] font-medium text-background ring-2 ring-[var(--layer-0)]"
+        >
+          {badge.n}
+        </span>
       )}
     </>
   );
+  const style = { width: ITEM, height: ITEM };
   return href ? (
-    <Link href={href} className={cls} aria-current={active ? "page" : undefined}>
+    <Link href={href} className={cls} style={style} aria-label={label} aria-current={active ? "page" : undefined} onClick={onClick}>
       {body}
     </Link>
   ) : (
-    <button type="button" className={cls} onClick={onClick} aria-pressed={active}>
+    <button type="button" className={cls} style={style} aria-label={label} onClick={onClick} aria-pressed={active}>
       {body}
     </button>
   );

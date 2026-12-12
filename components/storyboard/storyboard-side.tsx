@@ -2,7 +2,8 @@
 
 import { BibleBody } from "@/components/bible/bible-panel";
 import { Thumb } from "@/components/bible/view-thumb";
-import { SidePanel, SideSwitch } from "@/components/shell/side-panel";
+import { Library, Rows3 } from "@/components/icons";
+import { SidePanel, SideNav } from "@/components/shell/side-panel";
 import type { ShotStatus } from "@/db/schema";
 import type { ProjectTree } from "@/lib/projects/queries";
 import { useProjectStore } from "@/lib/store/project-store";
@@ -28,16 +29,16 @@ export function StoryboardSide() {
   const setTab = useUiStore((s) => s.setStoryboardTab);
   if (!project) return null;
   return (
-    <SidePanel label={tab === "bible" ? "Bible" : "Plans"} className="px-3 pt-4 pb-2">
-      <SideSwitch
-        tabs={[
-          { id: "plans", label: "Plans", count: project.sequences.reduce((n, s) => n + s.shots.length, 0) },
-          { id: "bible", label: "Bible", count: project.references.filter((r) => r.scope === "bible").length },
+    <SidePanel label={tab === "bible" ? "Bible" : "Plans"} className="pb-2">
+      <SideNav
+        items={[
+          { id: "plans", label: "Plans", icon: Rows3, count: project.sequences.reduce((n, s) => n + s.shots.length, 0) },
+          { id: "bible", label: "Bible", icon: Library, count: project.references.filter((r) => r.scope === "bible").length },
         ]}
         value={tab}
         onChange={setTab}
       />
-      {tab === "bible" ? <BibleBody hideTitle /> : <PlanList project={project} />}
+      <div className="flex min-h-0 flex-1 flex-col px-3">{tab === "bible" ? <BibleBody hideTitle /> : <PlanList project={project} />}</div>
     </SidePanel>
   );
 }

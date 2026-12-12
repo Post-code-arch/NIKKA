@@ -204,9 +204,9 @@ function Digester({ projectId }: { projectId: string }) {
   return (
     <div className="flex min-h-0 flex-1 max-md:flex-col max-md:gap-3 max-md:overflow-y-auto max-md:px-3 max-md:pt-3 max-md:pb-4">
       {/* Brief + gauge */}
-      <SidePanel label="Brief" mobile="card" className="gap-3 overflow-y-auto p-4 max-md:overflow-visible max-md:p-3">
+      <SidePanel label="Brief" mobile="card" className="gap-3 overflow-y-auto px-4 pb-4 max-md:overflow-visible max-md:p-3">
         <div>
-          <h1 className="text-sm font-medium">Brief</h1>
+          <h1 className="text-sm font-medium md:hidden">Brief</h1>
           <p className="text-[11px] text-muted-foreground">Colle ton brief : une phrase, un concept ou un découpage complet.</p>
         </div>
         <textarea

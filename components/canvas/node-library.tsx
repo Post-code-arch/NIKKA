@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { GROUP } from "./graph-nodes";
 import { Badges, KIND_LABEL, price } from "./model-picker";
 import { NODE_SHORTCUTS } from "./shortcuts";
-import { SidePanel, SideSwitch } from "@/components/shell/side-panel";
+import { SidePanel, SideNav } from "@/components/shell/side-panel";
 import { useUiStore } from "@/lib/store/ui-store";
 
 /** Drag payload: "nodeType", or "nodeType|modelId" for a model dragged from the Models tab. */
@@ -68,17 +68,15 @@ export function NodeLibrary({ onAdd }: { onAdd: OnAdd }) {
   const setTab = useUiStore((s) => s.setCanvasTab);
   const [q, setQ] = useState("");
   return (
-    <SidePanel label={tab === "nodes" ? "Nodes" : "Modèles"} className="pt-4">
-      <div className="px-3">
-        <SideSwitch
-          tabs={[
-            { id: "nodes", label: "Nodes" },
-            { id: "models", label: "Modèles" },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-      </div>
+    <SidePanel label={tab === "nodes" ? "Nodes" : "Modèles"}>
+      <SideNav
+        items={[
+          { id: "nodes", label: "Nodes", icon: SquareStack, count: NODE_ORDER.length },
+          { id: "models", label: "Modèles", icon: Sparkles },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
       <div className="mx-3 mb-1 flex items-center gap-1.5 rounded-lg bg-surface-2/60 px-2.5">
         <Search className="size-3 text-muted-foreground" />
         <input

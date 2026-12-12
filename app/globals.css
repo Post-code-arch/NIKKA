@@ -202,23 +202,42 @@ body {
   }
 }
 
-/* Desktop sidebar: flush with the left edge, full height (menu + the open view's content). */
-@utility side-panel {
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border-right: 1px solid var(--border);
-  backdrop-filter: blur(12px);
+/* Desktop shell, three layers (darkest to front): the rail on the base, the context
+   panel, the view as a raised sheet. */
+:root {
+  --layer-0: #070707;
+  --layer-1: #101010;
+  --panel-w: 280px;
+}
+@utility context-panel {
+  background: var(--layer-1);
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  border-top-left-radius: 16px;
+  margin-top: 8px;
+}
+@utility view-sheet {
+  @media (min-width: 768px) {
+    margin: 8px 8px 8px 0;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      -12px 0 32px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
 }
 
-/* Sidebar width, for what sits beside it (0 on phones: no sidebar). */
+/* Width of the rail + panel + gutter, for what sits beside them (0 on phones). */
 :root {
   --sidebar-w: 0px;
 }
 @media (min-width: 768px) {
   :root {
-    --sidebar-w: 320px;
+    --sidebar-w: calc(64px + var(--panel-w) + 8px);
   }
   :root[data-sidebar="collapsed"] {
-    --sidebar-w: 76px;
+    --sidebar-w: 72px;
   }
 }
 
