@@ -68,12 +68,12 @@ export function ProductionPanel({
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]", className)}>
       <div className="flex items-center gap-1.5">
         <span className="text-muted-foreground">Image clé</span>
-        <ModelPicker kinds={["t2i", "i2i"]} value={keyframe ?? undefined} onChange={(id) => setModel("keyframe", id)} />
+        <ModelPicker align="start" kinds={["t2i", "i2i"]} value={keyframe ?? undefined} onChange={(id) => setModel("keyframe", id)} />
       </div>
       {kfDefs.length > 1 && select("Déf.", settings.keyframeDefinition, kfDefs, (v) => void save({ keyframeDefinition: v }), definitionLabel)}
       <div className="flex items-center gap-1.5">
         <span className="text-muted-foreground">Vidéo</span>
-        <ModelPicker kinds={["i2v"]} value={video ?? undefined} onChange={(id) => setModel("video", id)} />
+        <ModelPicker align="start" kinds={["i2v"]} value={video ?? undefined} onChange={(id) => setModel("video", id)} />
       </div>
       {videoDefs.length > 1 && select("Déf.", settings.videoDefinition, videoDefs, (v) => void save({ videoDefinition: v }), definitionLabel)}
       {select("Format", settings.aspectRatio, FORMATS, (v) => void save({ aspectRatio: v }))}

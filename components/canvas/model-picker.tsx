@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Loader2, Plus, Search, X } from "@/components/icons";
+import { Floating } from "@/components/ui/floating";
 import { IconPill } from "@/components/ui/pill";
 import type { CatalogItem, ModelCaps } from "@/app/api/models/catalog/route";
 import type { ModelKind } from "@/lib/models/types";
@@ -59,7 +60,18 @@ export function Badges({ caps }: { caps?: ModelCaps | null }) {
  * Badges say what each model accepts (reference images, negative prompt,
  * start + end frames); filters keep only those that do.
  */
-export function ModelPicker({ kinds, value, onChange }: { kinds: ModelKind[]; value?: string; onChange: (id: string) => void }) {
+export function ModelPicker({
+  kinds,
+  value,
+  onChange,
+  align = "end",
+}: {
+  kinds: ModelKind[];
+  value?: string;
+  onChange: (id: string) => void;
+  /** Which edge of the button the menu lines up with. */
+  align?: "start" | "end";
+}) {
   const kind = kinds[0];
   const data = useModels();
   const [open, setOpen] = useState(false);
@@ -68,7 +80,8 @@ export function ModelPicker({ kinds, value, onChange }: { kinds: ModelKind[]; va
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filter[]>([]);
-  const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   const kindsKey = kinds.join(",");
 
   const enabled: { id: string; label: string; price: string; caps?: ModelCaps }[] =
@@ -99,13 +112,6 @@ export function ModelPicker({ kinds, value, onChange }: { kinds: ModelKind[]; va
     };
   }, [open, q, kindsKey, data?.mock]);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open]);
-
   const add = async (id: string) => {
     setBusy(id);
     setError(null);
@@ -122,18 +128,19 @@ export function ModelPicker({ kinds, value, onChange }: { kinds: ModelKind[]; va
   };
 
   return (
-    <div ref={box} className="nodrag relative">
+    <div className="nodrag relative">
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-7 max-w-40 items-center gap-1 rounded-md bg-surface px-1.5 text-[11px] outline-none hover:bg-surface-2"
+        className="flex h-7 max-w-44 items-center gap-2 rounded-md bg-surface pr-2 pl-2.5 text-[11px] outline-none hover:bg-surface-2"
         title={current ? `${current.label} · ${current.price}` : "Choisir un modèle"}
       >
         <span className="truncate">{current?.label ?? "Choisir un modèle"}</span>
         <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
       </button>
       {open && (
-        <div className="island nowheel absolute top-8 right-0 z-40 w-80 p-1.5 text-left">
+        <Floating anchor={trigger} align={align} onClose={close} className="w-80 p-1.5 text-left">
           <div className="mb-1 flex items-center justify-between px-1.5 text-[10px] text-muted-foreground">
             Modèle · {kinds.map((k) => KIND_LABEL[k]).join(" / ")}
             <IconPill aria-label="Fermer" className="size-5 bg-transparent" onClick={() => setOpen(false)}>
@@ -227,7 +234,7 @@ export function ModelPicker({ kinds, value, onChange }: { kinds: ModelKind[]; va
             </>
           )}
           {error && <p className="px-2 py-1 text-[10px] text-destructive">{error}</p>}
-        </div>
+        </Floating>
       )}
     </div>
   );

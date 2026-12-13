@@ -152,7 +152,7 @@ export function TopBar() {
             <ChevronLeft />
           </IconPill>
           <Island className="pr-1.5 max-md:min-w-0 max-md:flex-1">
-            <button type="button" onClick={() => setMenuOpen((o) => !o)} className="flex min-w-0 items-center gap-1.5 px-3 text-xs max-md:flex-1">
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} className="flex min-w-0 items-center gap-2 px-3 text-xs max-md:flex-1">
               <span className={cn("max-w-56 truncate max-md:max-w-none max-md:flex-1 max-md:text-left", !current && "text-muted-foreground")}>
                 {current?.name ?? "Choisir un projet"}
               </span>

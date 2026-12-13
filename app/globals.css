@@ -228,6 +228,19 @@ body {
   }
 }
 
+/* Native selects: the NIKKA chevron (ChevronDown with its rounded inner angle),
+   with the same breathing room between text and arrow everywhere. Unlayered on
+   purpose: it wins over the padding utilities each select carries. */
+select:not([multiple]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-90 12 12)'%3E%3Cpath d='M15 5L8 12L15 19' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-miterlimit='8'/%3E%3Cpath d='M10.62 10.8 10.26 11.15 10.09 11.37 9.97 11.62 9.92 11.89 9.92 12.17 9.99 12.43 10.12 12.68 10.26 12.85 10.62 13.2 10.25 13.54 8.71 12 10.24 10.46Z' fill='%238a8a8a'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65em center;
+  background-size: 1em;
+  padding-inline-end: 2.35em;
+  text-overflow: ellipsis;
+}
+
 /* Width of the rail + panel + gutter, for what sits beside them (0 on phones). */
 :root {
   --sidebar-w: 0px;
