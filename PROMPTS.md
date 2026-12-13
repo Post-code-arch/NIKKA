@@ -130,3 +130,7 @@ Lis PRD.md §2 V2. Propose une architecture pour les nodes de traitement (depth,
 ```
 Fenêtre de génération / retouche d'image sur Nano Banana 3, branchée aussi dans le système nodal. Modèles relevés au catalogue Atlas le 2026-12-12 (à revérifier avec leur llms.txt avant d'écrire le moindre paramètre) : google/nano-banana-3/text-to-image, /edit, /reference-to-image, /upscale, /segmentation, /layer-decomposition. Une fenêtre (depuis un plan du storyboard ou une image du canvas) : prompt, références de la bible, retouche d'une prise existante, variantes. Chaque résultat est une nouvelle Take, coût affiché avant envoi, mode mock. Côté canvas : les mêmes modèles comme nodes (édition, upscale ; segmentation et décomposition en calques à comparer avec les nodes Détourer / Décomposer existants).
 ```
+
+```
+Workflows agentiques (à cadrer avec l'utilisateur avant d'écrire du code : ce que l'agent a le droit de lancer seul, où il apparaît dans l'interface, quel LLM le pilote). Piste : un agent qui enchaîne les étapes existantes (brief → découpage en plans → crayonnés → images clés → animation) en appelant les mêmes route handlers serveur que l'interface, jamais Atlas depuis le navigateur. Garde-fous non négociables : coût estimé affiché avant chaque génération payante et confirmation au-dessus du seuil (un plan d'action chiffré à valider avant exécution), aucun retry automatique, chaque résultat est une nouvelle Take, descripteurs de la bible injectés tels quels, mode mock pour tout tester sans dépenser.
+```
