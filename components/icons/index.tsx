@@ -280,6 +280,7 @@ export const ImagePlus = make(
 export const Film = make("Film", "M3.5 3.5H20.5V20.5H3.5Z M7.5 3.5V20.5M16.5 3.5V20.5 M3.5 8H7.5M3.5 12H7.5M3.5 16H7.5 M16.5 8H20.5M16.5 12H20.5M16.5 16H20.5");
 export const Clapperboard = make("Clapperboard", "M3.5 10H20.5V20.5H3.5Z M3.5 10L4.7 4.5H20.5L19.3 10 M10 4.5L8.8 10M15.5 4.5L14.3 10");
 export const Smartphone = make("Smartphone", "M6.5 2.5H17.5V21.5H6.5Z M10 18H14");
+export const Plug = make("Plug", "M9.5 2.5V8 M14.5 2.5V8 M6.5 8H17.5V12.5A5.5 5.5 0 0 1 6.5 12.5Z M12 18V21.5");
 export const Video = make("Video", "M2.5 6.5H15.5V17.5H2.5Z M15.5 10.5L21.5 7V17L15.5 13.5");
 export const Play = make("Play", "", "M6.5 4L20 12L6.5 20Z");
 export const Pause = make("Pause", "", "M6 4.5H10V19.5H6Z M14 4.5H18V19.5H14Z");

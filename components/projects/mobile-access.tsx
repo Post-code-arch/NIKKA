@@ -88,7 +88,7 @@ export function MobileAccessCard({ onClose, className }: { onClose: () => void; 
   );
 }
 
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
+export function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex gap-2 text-muted-foreground">
       <span className="grid size-4 shrink-0 place-items-center rounded-full bg-surface-2 font-mono text-[10px] text-foreground">{n}</span>

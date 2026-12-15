@@ -132,5 +132,9 @@ Fenêtre de génération / retouche d'image sur Nano Banana 3, branchée aussi d
 ```
 
 ```
+Piloter NIKKA depuis claude.ai (web et téléphone) : route B de docs/decisions.md (2026-12-15). Le serveur MCP existe déjà (/api/mcp, utilisé en local par l'extension de l'app Claude) ; il faut l'exposer par un tunnel stable (à choisir avec l'utilisateur) et le protéger (OAuth 2.1 comme l'attend un connecteur personnalisé claude.ai, ou équivalent), sans rien ouvrir d'autre de NIKKA. Garder les devis à jeton pour tout ce qui est payant. Ajouter dans « Piloter avec Claude » l'adresse du connecteur et les étapes claude.ai.
+```
+
+```
 Workflows agentiques (à cadrer avec l'utilisateur avant d'écrire du code : ce que l'agent a le droit de lancer seul, où il apparaît dans l'interface, quel LLM le pilote). Piste : un agent qui enchaîne les étapes existantes (brief → découpage en plans → crayonnés → images clés → animation) en appelant les mêmes route handlers serveur que l'interface, jamais Atlas depuis le navigateur. Garde-fous non négociables : coût estimé affiché avant chaque génération payante et confirmation au-dessus du seuil (un plan d'action chiffré à valider avant exécution), aucun retry automatique, chaque résultat est une nouvelle Take, descripteurs de la bible injectés tels quels, mode mock pour tout tester sans dépenser.
 ```

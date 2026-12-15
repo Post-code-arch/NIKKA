@@ -110,7 +110,7 @@ Onglet **Brief** : colle un brief (une phrase, un concept, un découpage complet
 
 ### Sidebar (ordinateur)
 
-Trois couches, de gauche à droite. Le **rail** : les trois vues en icônes (Brief, Storyboard, Canvas), puis **Projets** et, en bas, **Sur mobile** (l'adresse et le QR code pour le téléphone). Le **panneau** de la vue ouverte : **Brief** (le brief), **Storyboard** (Plans : le sommaire, un clic amène au plan ; ou Bible : les références), **Canvas** (Nodes ou Modèles) ; la section ouverte est encadrée de coins de viseur. Puis la vue elle-même. L'icône en haut à droite du panneau le masque ; l'icône de la vue ouverte le fait revenir.
+Trois couches, de gauche à droite. Le **rail** : les trois vues en icônes (Brief, Storyboard, Canvas), puis **Projets** et, en bas, **Piloter avec Claude** (l'extension pour l'app Claude) et **Sur mobile** (l'adresse et le QR code pour le téléphone). Le **panneau** de la vue ouverte : **Brief** (le brief), **Storyboard** (Plans : le sommaire, un clic amène au plan ; ou Bible : les références), **Canvas** (Nodes ou Modèles) ; la section ouverte est encadrée de coins de viseur. Puis la vue elle-même. L'icône en haut à droite du panneau le masque ; l'icône de la vue ouverte le fait revenir.
 
 ### Sur téléphone
 
@@ -119,6 +119,17 @@ NIKKA tourne sur le Mac ; le téléphone l'ouvre par le Wi-Fi, sans rien faire s
 `nikka.local` est annoncé sur le Wi-Fi par NIKKA lui-même (Bonjour, `dns-sd` intégré à macOS) et suit l'IP du Mac quand le routeur la change. `NIKKA_BONJOUR=0` le désactive. Si un réseau bloque Bonjour, **Sur mobile** en bas de la sidebar (sur le Mac) donne l'adresse IP et son QR code (à rescanner si l'IP change). Pas de code d'accès : tout appareil du même Wi-Fi peut ouvrir NIKKA et lancer des générations (le plafond et le budget par projet restent actifs). Si le pare-feu de macOS est activé, il demande une fois d'autoriser les connexions entrantes pour « node ».
 
 Sur téléphone : barre d'onglets en bas (Projets, Brief, Storyboard, Canvas). Brief en une colonne (photos depuis la pellicule ou l'appareil photo). Storyboard en liste verticale : bible et fiche d'un plan en plein écran, lancement des images clés et animations, animatique. Canvas en lecture (déplacer, zoomer) : son édition se fait sur ordinateur.
+
+### Piloter NIKKA avec Claude
+
+NIKKA se pilote depuis une conversation dans l'app Claude du Mac (aujourd'hui : en local, rien n'est exposé sur Internet). Une seule fois : **Piloter avec Claude** en bas du rail → **Télécharger l'extension** → double-clic sur `NIKKA.mcpb` → **Installer** dans l'app Claude (elle prévient que l'extension n'est pas signée : c'est normal, elle vient de ton NIKKA). Ensuite, dans une conversation : « Crée un projet NIKKA et découpe ce brief en plans », « Ajoute Lina à la bible », « Lance les crayonnés de la séquence 1 »…
+
+- Claude lit les projets (brief digéré, bible avec ses descripteurs, séquences, plans, prises et coûts), écrit le brief, crée références, séquences et plans, règle la caméra, les modèles et le format, digère le brief et lance les générations. Il voit les images des prises (`view_take`).
+- NIKKA ouvert suit en direct : ce que Claude change apparaît, le projet qu'il crée ou montre passe à l'écran, et ses liens (`/storyboard?project=…`) ouvrent le bon projet.
+- **Rien de payant ne part sans ton accord** : l'outil renvoie d'abord un devis (coût estimé, rien n'est dépensé) ; Claude te le montre et s'arrête ; seul un nouveau message qui accepte ce coût lui permet de rappeler l'outil avec le jeton du devis (usage unique, lié aux mêmes arguments, valable 30 min, perdu si NIKKA redémarre). En mode mock, les générations passent aussi par un devis (au prix réel, pour répéter le geste), rien n'est facturé. Pas de retry automatique, chaque génération crée une nouvelle prise, les descripteurs ne sont jamais réécrits ; le budget et le plafond du projet restent actifs.
+- NIKKA doit tourner sur le Mac. S'il est arrêté, Claude connaît quand même ses outils et, au premier appel, l'extension lance `NIKKA.command` (réglage « Dossier NIKKA » de l'extension, `~/NIKKA` par défaut). Après une mise à jour de NIKKA qui ajoute des outils, retélécharge l'extension.
+- Technique : serveur MCP dans NIKKA (`/api/mcp`, Streamable HTTP sans état, réponses JSON ; refuse les pages d'autres sites). L'extension (`claude-extension/server/index.mjs`, sans dépendance) relaie stdio ↔ HTTP ; le fichier `.mcpb` est assemblé à la volée par `/api/mcp/extension`. `/api/mcp/activity` dit à l'interface ce qui a changé.
+- Plus tard : la même chose depuis claude.ai et le téléphone (connecteur distant, avec un accès protégé).
 
 ### Projets
 

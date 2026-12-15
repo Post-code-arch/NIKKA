@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { CircleDot, LayoutPanelLeft, NodeChain, NodeLoop, Quatrefoil, Smartphone, type Icon } from "@/components/icons";
+import { CircleDot, LayoutPanelLeft, NodeChain, NodeLoop, Plug, Quatrefoil, Smartphone, type Icon } from "@/components/icons";
+import { ClaudeAccessCard } from "@/components/projects/claude-access";
 import { MobileAccessCard } from "@/components/projects/mobile-access";
 import { useProjectStore } from "@/lib/store/project-store";
 import { useShellStore } from "@/lib/store/shell-store";
@@ -41,6 +42,8 @@ export function AppSidebar() {
   const { setSlot, panels } = useShellStore();
   const [mobileCard, setMobileCard] = useState(false);
   const closeMobileCard = useCallback(() => setMobileCard(false), []);
+  const [claudeCard, setClaudeCard] = useState(false);
+  const closeClaudeCard = useCallback(() => setClaudeCard(false), []);
 
   const closed = hydrated && ui.sidebarCollapsed;
   const shown = panels > 0 && !closed;
@@ -95,8 +98,10 @@ export function AppSidebar() {
           {panels > 0 && closed && (
             <RailItem icon={LayoutPanelLeft} label="Afficher le panneau" active={false} onClick={() => ui.setSidebarCollapsed(false)} />
           )}
+          <RailItem icon={Plug} label="Piloter avec Claude" active={claudeCard} onClick={() => setClaudeCard((o) => !o)} />
           <RailItem icon={Smartphone} label="Sur mobile" active={mobileCard} onClick={() => setMobileCard((o) => !o)} />
           {mobileCard && <MobileAccessCard onClose={closeMobileCard} className="absolute bottom-0 left-full z-50 ml-3" />}
+          {claudeCard && <ClaudeAccessCard onClose={closeClaudeCard} className="absolute bottom-0 left-full z-50 ml-3" />}
         </div>
       </nav>
 
