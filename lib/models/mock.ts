@@ -183,4 +183,27 @@ export const MOCK_MODELS: ModelEntry[] = [
     mock: true,
     mapInputs: (g) => ({ image: g.sourceImageUrl, num_images: g.layerCount ?? 8, ...(g.prompt ? { prompt: g.prompt } : {}) }),
   },
+  {
+    // Shaped like ElevenLabs v4 on Atlas: text + a voice from a list, priced per 1,000 characters.
+    id: "mock/text-to-speech",
+    label: "Mock · voix off",
+    kind: "tts",
+    supportsSeed: true,
+    voices: [
+      { id: "Roger", name: "Roger", language: "en-US", gender: "male", preview: "mock://voice/Roger" },
+      { id: "Sarah", name: "Sarah", language: "en-US", gender: "female", preview: "mock://voice/Sarah" },
+      { id: "Laura", name: "Laura", language: "fr", gender: "female", preview: "mock://voice/Laura" },
+      { id: "Charlie", name: "Charlie", language: "en-AU", gender: "male", preview: "mock://voice/Charlie" },
+    ],
+    defaultVoice: "Roger",
+    pricing: { unit: "kchar", usd: 0.08 },
+    tier: "quality",
+    endpoint: "generateAudio",
+    mock: true,
+    mapInputs: (g) => ({
+      text: g.prompt,
+      ...(g.voice ? { voice: g.voice } : {}),
+      ...(g.seed !== undefined ? { seed: g.seed } : {}),
+    }),
+  },
 ];

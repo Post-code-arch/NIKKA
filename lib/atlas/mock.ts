@@ -18,15 +18,15 @@ const execFileAsync = promisify(execFile);
 
 export const MOCK_SCHEME = "mock://";
 
-function delayMs(kind: "image" | "video"): number {
+function delayMs(kind: "image" | "video" | "audio"): number {
   const env = process.env.NIKKA_MOCK_DELAY_MS;
   if (env !== undefined && !Number.isNaN(Number(env))) return Number(env);
-  return kind === "image" ? 2000 : 4000;
+  return kind === "video" ? 4000 : 2000;
 }
 
-type MockKind = "image" | "video" | "cutout" | "layers";
+type MockKind = "image" | "video" | "audio" | "cutout" | "layers";
 
-export function mockSubmit(kind: "image" | "video", body: Record<string, unknown>): string {
+export function mockSubmit(kind: "image" | "video" | "audio", body: Record<string, unknown>): string {
   const seed = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 8);
   // Cutouts and decompositions answer with transparent images (and layer boxes).
   const model = String(body.model ?? "");
@@ -42,11 +42,11 @@ export const MOCK_LAYERS = [
 ] as const;
 
 export function mockPrediction(id: string): PredictionData {
-  const m = /^mock-(image|video|cutout|layers)-(\d+)-([0-9a-f]+)-/.exec(id);
+  const m = /^mock-(image|video|audio|cutout|layers)-(\d+)-([0-9a-f]+)-/.exec(id);
   if (!m) return { id, status: "failed", error: "Unknown mock prediction id" };
   const kind = m[1] as MockKind;
   const created = Number(m[2]);
-  if (Date.now() - created < delayMs(kind === "video" ? "video" : "image")) return { id, status: "processing" };
+  if (Date.now() - created < delayMs(kind === "video" ? "video" : kind === "audio" ? "audio" : "image")) return { id, status: "processing" };
   if (kind === "layers") {
     return {
       id,
@@ -59,7 +59,7 @@ export function mockPrediction(id: string): PredictionData {
       ],
     };
   }
-  const ext = kind === "video" ? "mp4" : "png";
+  const ext = kind === "video" ? "mp4" : kind === "audio" ? "wav" : "png";
   return {
     id,
     model: `mock/${kind}`,
@@ -147,6 +147,43 @@ export async function makeMockMp4(seedHex: string): Promise<Buffer> {
   }
 }
 
+/**
+ * A fake voice: a short WAV (16-bit mono) of soft syllable-like blips whose
+ * pitch derives from the seed. Silent enough to sit in a test, audible enough
+ * to check that playback works.
+ */
+export function makeMockWav(seedHex: string, seconds = 2.4, rate = 22050): Buffer {
+  const s = parseInt(seedHex.slice(0, 6).padEnd(6, "0"), 16);
+  const pitch = 140 + (s % 120);
+  const n = Math.round(seconds * rate);
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) {
+    const t = i / rate;
+    // Syllables: ~5 per second, each a short swell; a falling contour over the phrase.
+    const syll = Math.max(0, Math.sin(Math.PI * ((t * 5) % 1)));
+    const contour = 1 - 0.25 * (t / seconds);
+    const f = pitch * contour * (1 + 0.04 * Math.sin(2 * Math.PI * 3 * t));
+    const v = 0.22 * syll * syll * (Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(4 * Math.PI * f * t));
+    const fade = Math.min(1, t / 0.05, (seconds - t) / 0.08);
+    data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v * fade)) * 32767), i * 2);
+  }
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0, "ascii");
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write("WAVE", 8, "ascii");
+  header.write("fmt ", 12, "ascii");
+  header.writeUInt32LE(16, 16); // PCM chunk size
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28); // byte rate
+  header.writeUInt16LE(2, 32); // block align
+  header.writeUInt16LE(16, 34); // bits per sample
+  header.write("data", 36, "ascii");
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
 /** Transparent PNG with one soft shape (a fake cutout or layer). */
 async function makeMockRgba(seedHex: string, width: number, height: number, shape: "ellipse" | "rect"): Promise<Buffer> {
   const { default: sharp } = await import("sharp");
@@ -175,6 +212,7 @@ export async function fetchMockMedia(url: string): Promise<{ data: Buffer; conte
     return { data: await makeMockRgba(shift, x2 - x1, y2 - y1, i === 1 ? "ellipse" : "rect"), contentType: "image/png" };
   }
   if (kind === "video") return { data: await makeMockMp4(seed), contentType: "video/mp4" };
+  if (kind === "audio") return { data: makeMockWav(seed), contentType: "audio/wav" };
   throw new Error(`Cannot download mock url ${url}`);
 }
 

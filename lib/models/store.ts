@@ -111,8 +111,11 @@ export function disableModel(id: string) {
 /** Default LLM: ~4× faster than DeepSeek on a brief (no reasoning phase) and it reads images. */
 export const DEFAULT_LLM = "google/gemini-3.5-flash-lite";
 
+/** ElevenLabs voices on Atlas (voix off), ready without a catalog search. Checked 2026-12-16. */
+export const VOICE_MODELS = ["elevenlabs/v4/text-to-speech", "elevenlabs/v4-turbo/text-to-speech", "elevenlabs/v3/text-to-speech"];
+
 /** Enabled once on existing installs when an update brings them. */
-const OFFER_ONCE = [DEFAULT_LLM];
+const OFFER_ONCE = [DEFAULT_LLM, ...VOICE_MODELS];
 
 export const RECOMMENDED = [
   DEFAULT_LLM,
@@ -123,6 +126,7 @@ export const RECOMMENDED = [
   "bytedance/seedance-v1-pro-fast/image-to-video",
   "kwaivgi/kling-v2.5-turbo-pro/image-to-video",
   "bytedance/seedance-v1-pro-fast/text-to-video",
+  ...VOICE_MODELS,
 ];
 
 let seeding: Promise<void> | null = null;

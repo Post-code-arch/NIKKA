@@ -5,7 +5,7 @@
 export { isMockMode } from "./config";
 export { AtlasError } from "./http";
 export { uploadMedia } from "./upload";
-export { generateImage, generateVideo, type GenerationBody, type GenerationEndpoint, type SubmittedPrediction } from "./generate";
+export { generateAudio, generateImage, generateVideo, type GenerationBody, type GenerationEndpoint, type SubmittedPrediction } from "./generate";
 export {
   getPrediction,
   waitForPrediction,

@@ -137,13 +137,13 @@ async function pollJob(job: Job): Promise<void> {
         sha256: f.sha256,
         width: info.width,
         height: info.height,
-        durationSec: f.kind === "video" ? info.durationSec : undefined,
+        durationSec: f.kind === "video" || f.kind === "audio" ? info.durationSec : undefined,
       })
       .returning()
       .get();
     assetIds.push(asset.id);
   }
-  if (assetIds.length === 0) return finishFailed(job, "Aucun média image/vidéo dans la sortie");
+  if (assetIds.length === 0) return finishFailed(job, "Aucun média image, vidéo ou audio dans la sortie");
   const meta = layerMeta(data, assetIds);
 
   // Atlas reports the billed price of the prediction: the real cost, when given.
@@ -203,6 +203,12 @@ function learnPrice(job: Job, billedUsd: number, assetId: string | undefined) {
   const unit = pricingUnit(row.model);
   const body = (row.params ?? {}) as Record<string, unknown>;
   if (unit === "image" || unit === "request") return recordObservedPrice(row.model, billedUsd, body);
+  // Text to speech: billed per thousand characters of the text read.
+  if (unit === "kchar") {
+    const chars = row.prompt.length;
+    if (chars > 0) recordObservedPrice(row.model, billedUsd / (chars / 1000), body);
+    return;
+  }
   if (unit === "second") {
     const asset = assetId ? db.select().from(schema.assets).where(eq(schema.assets.id, assetId)).get() : undefined;
     const seconds = Math.round(asset?.durationSec ?? 0);

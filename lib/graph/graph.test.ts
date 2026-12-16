@@ -23,8 +23,8 @@ const node = (id: string, type: CanvasGraph["nodes"][number]["type"], data = {})
 
 describe("node types", () => {
   it("lists every node type, generators last", () => {
-    expect(NODE_ORDER).toEqual(["text", "image", "video", "reference", "negative", "promptEnhancer", "textToImage", "textToVideo", "imageToVideo", "videoToVideo", "referenceToVideo", "removeBackground", "decompose", "compose"]);
-    expect(NODE_ORDER.filter((t) => NODE_SPECS[t].model)).toEqual(["textToImage", "textToVideo", "imageToVideo", "videoToVideo", "referenceToVideo", "removeBackground", "decompose"]);
+    expect(NODE_ORDER).toEqual(["text", "image", "video", "reference", "negative", "promptEnhancer", "textToImage", "textToVideo", "imageToVideo", "videoToVideo", "referenceToVideo", "removeBackground", "decompose", "compose", "voiceOver"]);
+    expect(NODE_ORDER.filter((t) => NODE_SPECS[t].model)).toEqual(["textToImage", "textToVideo", "imageToVideo", "videoToVideo", "referenceToVideo", "removeBackground", "decompose", "voiceOver"]);
   });
 
   it("links only ports of the same type", () => {

@@ -12,7 +12,7 @@ export interface StoredFile {
   sha256: string;
   bytes: number;
   contentType: string;
-  kind: "image" | "video" | "other";
+  kind: "image" | "video" | "audio" | "other";
   sourceUrl: string;
 }
 
@@ -24,12 +24,23 @@ const EXT_BY_TYPE: Record<string, string> = {
   "video/mp4": ".mp4",
   "video/webm": ".webm",
   "video/quicktime": ".mov",
+  "audio/mpeg": ".mp3",
+  "audio/mp3": ".mp3",
+  "audio/wav": ".wav",
+  "audio/x-wav": ".wav",
+  "audio/wave": ".wav",
+  "audio/flac": ".flac",
+  "audio/ogg": ".ogg",
+  "audio/opus": ".opus",
+  "audio/aac": ".aac",
 };
 
 const TYPE_BY_EXT: Record<string, string> = Object.fromEntries(
   Object.entries(EXT_BY_TYPE).map(([t, e]) => [e, t]),
 );
 TYPE_BY_EXT[".jpeg"] = "image/jpeg";
+TYPE_BY_EXT[".mp3"] = "audio/mpeg";
+TYPE_BY_EXT[".wav"] = "audio/wav";
 
 function resolveType(headerType: string | null, url: string): { type: string; ext: string } {
   const clean = (headerType ?? "").split(";")[0].trim().toLowerCase();
@@ -94,7 +105,7 @@ export async function writeToAssets(
     sha256,
     bytes: data.length,
     contentType: type,
-    kind: type.startsWith("image/") ? "image" : type.startsWith("video/") ? "video" : "other",
+    kind: type.startsWith("image/") ? "image" : type.startsWith("video/") ? "video" : type.startsWith("audio/") ? "audio" : "other",
   };
 }
 

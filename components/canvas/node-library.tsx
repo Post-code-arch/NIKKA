@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, Clapperboard, Film, Image as ImageIcon, Layers, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type Icon as LucideIcon } from "@/components/icons";
+import { AudioLines, Ban, Clapperboard, Film, Image as ImageIcon, Layers, Library, Loader2, Plus, Scissors, Search, Sparkles, SquareStack, Type, Video, Wand2, type Icon as LucideIcon } from "@/components/icons";
 import type { CatalogItem, ModelCaps } from "@/app/api/models/catalog/route";
 import { IconPill } from "@/components/ui/pill";
 import { NODE_ORDER, NODE_SPECS, PORT_COLOR, type NodeType } from "@/lib/graph/types";
@@ -33,6 +33,7 @@ const ICON: Record<NodeType, LucideIcon> = {
   removeBackground: Scissors,
   decompose: Layers,
   compose: SquareStack,
+  voiceOver: AudioLines,
 };
 
 /** The node a model of each kind goes into. */
@@ -45,10 +46,11 @@ export const NODE_FOR_KIND: Record<ModelKind, NodeType> = {
   r2v: "referenceToVideo",
   cutout: "removeBackground",
   layers: "decompose",
+  tts: "voiceOver",
   llm: "promptEnhancer",
 };
 
-const KIND_ORDER: ModelKind[] = ["t2i", "i2i", "t2v", "i2v", "r2v", "v2v", "cutout", "layers", "llm"];
+const KIND_ORDER: ModelKind[] = ["t2i", "i2i", "t2v", "i2v", "r2v", "v2v", "cutout", "layers", "tts", "llm"];
 
 /** Colour of the node's main output, so the library reads like the ports. */
 function accent(type: NodeType) {

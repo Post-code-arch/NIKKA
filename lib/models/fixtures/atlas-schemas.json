@@ -2104,5 +2104,2092 @@
     "model"
    ]
   }
+ },
+ "elevenlabs/v4/text-to-speech": {
+  "catalog": {
+   "model": "elevenlabs/v4/text-to-speech",
+   "type": "Audio",
+   "displayName": "ElevenLabs v4 Text-to-Speech",
+   "price": {
+    "discount": "80",
+    "actual": {
+     "base_price": "0.08"
+    },
+    "origin": {
+     "base_price": "0.1"
+    }
+   }
+  },
+  "input": {
+   "type": "object",
+   "required": [
+    "model"
+   ],
+   "x-order-properties": [
+    "model",
+    "text",
+    "voice",
+    "output_format",
+    "stability",
+    "similarity_boost",
+    "clone_strength",
+    "language_code",
+    "apply_text_normalization",
+    "seed",
+    "inputs"
+   ],
+   "properties": {
+    "model": {
+     "type": "string",
+     "description": "Model name.",
+     "default": "elevenlabs/v4/text-to-speech"
+    },
+    "text": {
+     "type": "string",
+     "description": "Text to synthesize into speech audio. Supports inline delivery tags such as [cheerfully], [whispers] and [sighs]. Ignored when `inputs` is given. Hard limit is 10,000 characters. ElevenLabs recommends staying at or below 2,000 characters for reliable generation, but the real constraint is that the upstream connection is cut after about 60 seconds of synthesis; in testing v4 reliably handles up to ~3,000 characters, so keep a request below that to avoid a mid-stream failure.",
+     "default": "Welcome to Atlas Cloud - One API for All Media AI.",
+     "maxLength": 10000,
+     "x-ui-component": "textarea"
+    },
+    "voice": {
+     "type": "string",
+     "description": "Voice for the speech. Pick one of the preset names below, or pass a voice_id from the public ElevenLabs Voice Library, which is forwarded as-is. Voices that are private to your own ElevenLabs account, such as clones you have not shared to the Voice Library, are not available. When `inputs` is given, this is the fallback voice for turns that name none.",
+     "enum": [
+      "Adam",
+      "Alice",
+      "Bella",
+      "Bill",
+      "Brian",
+      "Callum",
+      "Charlie",
+      "Chris",
+      "Daniel",
+      "Eric",
+      "George",
+      "Harry",
+      "Jessica",
+      "Laura",
+      "Liam",
+      "Lily",
+      "Matilda",
+      "River",
+      "Roger",
+      "Sarah",
+      "Will"
+     ],
+     "default": "Roger",
+     "x-ui-component": "select",
+     "x-ui-allow-custom": true,
+     "x-enum-options": {
+      "Adam": {
+       "name": "Adam",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_adam.mp3"
+      },
+      "Alice": {
+       "name": "Alice",
+       "language": "ja",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_alice.mp3"
+      },
+      "Bella": {
+       "name": "Bella",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_bella.mp3"
+      },
+      "Bill": {
+       "name": "Bill",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_bill.mp3"
+      },
+      "Brian": {
+       "name": "Brian",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_brian.mp3"
+      },
+      "Callum": {
+       "name": "Callum",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_callum.mp3"
+      },
+      "Charlie": {
+       "name": "Charlie",
+       "language": "zh-CN",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_charlie.mp3"
+      },
+      "Chris": {
+       "name": "Chris",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_chris.mp3"
+      },
+      "Daniel": {
+       "name": "Daniel",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_daniel.mp3"
+      },
+      "Eric": {
+       "name": "Eric",
+       "language": "fr",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_eric.mp3"
+      },
+      "George": {
+       "name": "George",
+       "language": "ja",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_george.mp3"
+      },
+      "Harry": {
+       "name": "Harry",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_harry.mp3"
+      },
+      "Jessica": {
+       "name": "Jessica",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_jessica.mp3"
+      },
+      "Laura": {
+       "name": "Laura",
+       "language": "fr",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_laura.mp3"
+      },
+      "Liam": {
+       "name": "Liam",
+       "language": "de",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_liam.mp3"
+      },
+      "Lily": {
+       "name": "Lily",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_lily.mp3"
+      },
+      "Matilda": {
+       "name": "Matilda",
+       "language": "it",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_matilda.mp3"
+      },
+      "River": {
+       "name": "River",
+       "language": "zh-CN",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_river.mp3"
+      },
+      "Roger": {
+       "name": "Roger",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_roger.mp3"
+      },
+      "Sarah": {
+       "name": "Sarah",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_sarah.mp3"
+      },
+      "Will": {
+       "name": "Will",
+       "language": "es",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_will.mp3"
+      }
+     }
+    },
+    "output_format": {
+     "type": "string",
+     "description": "Output audio format and bitrate. Higher MP3 bitrates and 44.1 kHz PCM/WAV require a higher ElevenLabs plan.",
+     "enum": [
+      "mp3_44100_128",
+      "mp3_44100_64",
+      "mp3_22050_32",
+      "opus_48000_128",
+      "pcm_24000",
+      "pcm_16000",
+      "wav_44100",
+      "ulaw_8000",
+      "alaw_8000"
+     ],
+     "default": "mp3_44100_128",
+     "x-ui-component": "select"
+    },
+    "stability": {
+     "type": "number",
+     "description": "How steady the delivery is. Lower is more expressive and more variable.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.5,
+     "x-ui-component": "slider"
+    },
+    "similarity_boost": {
+     "type": "number",
+     "description": "How closely the output tracks the original voice.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.75,
+     "x-ui-component": "slider"
+    },
+    "clone_strength": {
+     "type": "number",
+     "description": "How closely the output matches the samples of a professional voice clone. Applies only to professional voice clones fine-tuned for this v4 model; ElevenLabs recommends 0 for most use cases.",
+     "minimum": 0,
+     "maximum": 1,
+     "x-ui-component": "slider"
+    },
+    "language_code": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Language code (ISO 639-1) used to enforce a language for the model."
+    },
+    "apply_text_normalization": {
+     "type": "string",
+     "description": "Whether numbers, dates and abbreviations are spelled out before synthesis.",
+     "enum": [
+      "auto",
+      "on",
+      "off"
+     ],
+     "default": "auto",
+     "x-ui-component": "select"
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed for best-effort reproducible output. Leave empty for a random seed.",
+     "minimum": 0,
+     "maximum": 4294967295
+    },
+    "inputs": {
+     "type": "array",
+     "default": [],
+     "description": "Multi-speaker dialogue, one object per turn. Overrides `text` and `voice`. At most 10 distinct voices per request, and 10,000 characters across all turns (hard limit). ElevenLabs recommends 2,000 characters combined for reliable generation; the real constraint is the ~60-second upstream cutoff, so in practice keep the combined text at or below ~3,000 characters.",
+     "items": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "description": "What this turn says. Supports the same inline delivery tags as `text`."
+       },
+       "voice": {
+        "type": "string",
+        "description": "Preset voice name or public Voice Library voice_id for this turn. Falls back to the top-level `voice`.",
+        "enum": [
+         "Adam",
+         "Alice",
+         "Bella",
+         "Bill",
+         "Brian",
+         "Callum",
+         "Charlie",
+         "Chris",
+         "Daniel",
+         "Eric",
+         "George",
+         "Harry",
+         "Jessica",
+         "Laura",
+         "Liam",
+         "Lily",
+         "Matilda",
+         "River",
+         "Roger",
+         "Sarah",
+         "Will"
+        ],
+        "x-ui-allow-custom": true
+       }
+      }
+     },
+     "x-ui-component": "list"
+    }
+   }
+  }
+ },
+ "minimax/speech-2.8-hd": {
+  "catalog": {
+   "model": "minimax/speech-2.8-hd",
+   "type": "Audio",
+   "displayName": "MiniMax Speech 2.8 HD",
+   "price": {
+    "discount": "70",
+    "actual": {
+     "base_price": "0.07",
+     "unit": "1k characters"
+    },
+    "origin": {
+     "base_price": "0.1",
+     "unit": "1k characters"
+    }
+   }
+  },
+  "input": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "string",
+     "description": "Model name.",
+     "default": "minimax/speech-2.8-hd",
+     "enum": [
+      "minimax/speech-2.8-hd"
+     ]
+    },
+    "text": {
+     "type": "string",
+     "description": "Text to synthesize into speech audio. Maximum 10,000 characters per request. Supports interjection tags such as (laughs), (chuckle), (sighs), (breath), (coughs), (gasps) and (humming), and pause markers such as <#0.5#> (seconds).",
+     "maxLength": 10000,
+     "default": "Welcome to Atlas Cloud (laughs) — One API for All Media AI.",
+     "x-ui-component": "textarea"
+    },
+    "voice": {
+     "type": "string",
+     "description": "MiniMax system voice ID.",
+     "default": "English_expressive_narrator",
+     "enum": [
+      "English_expressive_narrator",
+      "English_radiant_girl",
+      "English_magnetic_voiced_man",
+      "English_compelling_lady1",
+      "English_Aussie_Bloke",
+      "English_captivating_female1",
+      "English_Upbeat_Woman",
+      "English_Trustworth_Man",
+      "English_CalmWoman",
+      "English_UpsetGirl",
+      "English_Gentle-voiced_man",
+      "English_Whispering_girl",
+      "English_Diligent_Man",
+      "English_Graceful_Lady",
+      "English_ReservedYoungMan"
+     ],
+     "x-ui-component": "select",
+     "x-enum-options": {
+      "English_expressive_narrator": {
+       "name": "Expressive Narrator",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-expressive-narrator.mp3",
+       "language": "en"
+      },
+      "English_radiant_girl": {
+       "name": "Radiant Girl",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-radiant-girl.mp3",
+       "language": "en"
+      },
+      "English_magnetic_voiced_man": {
+       "name": "Magnetic-voiced Male",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-magnetic-voiced-man.mp3",
+       "language": "en"
+      },
+      "English_compelling_lady1": {
+       "name": "Compelling Lady",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-compelling-lady1.mp3",
+       "language": "en"
+      },
+      "English_Aussie_Bloke": {
+       "name": "Aussie Bloke",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-aussie-bloke.mp3",
+       "language": "en"
+      },
+      "English_captivating_female1": {
+       "name": "Captivating Female",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-captivating-female1.mp3",
+       "language": "en"
+      },
+      "English_Upbeat_Woman": {
+       "name": "Upbeat Woman",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-upbeat-woman.mp3",
+       "language": "en"
+      },
+      "English_Trustworth_Man": {
+       "name": "Trustworthy Man",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-trustworth-man.mp3",
+       "language": "en"
+      },
+      "English_CalmWoman": {
+       "name": "Calm Woman",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-calm-woman.mp3",
+       "language": "en"
+      },
+      "English_UpsetGirl": {
+       "name": "Upset Girl",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-upset-girl.mp3",
+       "language": "en"
+      },
+      "English_Gentle-voiced_man": {
+       "name": "Gentle-voiced Man",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-gentle-voiced-man.mp3",
+       "language": "en"
+      },
+      "English_Whispering_girl": {
+       "name": "Whispering Girl",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-whispering-girl.mp3",
+       "language": "en"
+      },
+      "English_Diligent_Man": {
+       "name": "Diligent Man",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-diligent-man.mp3",
+       "language": "en"
+      },
+      "English_Graceful_Lady": {
+       "name": "Graceful Lady",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-graceful-lady.mp3",
+       "language": "en"
+      },
+      "English_ReservedYoungMan": {
+       "name": "Reserved Young Man",
+       "example": "https://static.atlascloud.ai/model/example/minimax-tts/english-reserved-young-man.mp3",
+       "language": "en"
+      }
+     }
+    },
+    "speed": {
+     "type": "number",
+     "description": "Speech speed multiplier.",
+     "minimum": 0.5,
+     "maximum": 2,
+     "default": 1,
+     "x-ui-component": "slider"
+    },
+    "vol": {
+     "type": "number",
+     "description": "Speech volume, greater than 0 up to 10.",
+     "minimum": 0.1,
+     "maximum": 10,
+     "default": 1,
+     "x-ui-component": "slider"
+    },
+    "pitch": {
+     "type": "integer",
+     "description": "Speech pitch adjustment.",
+     "minimum": -12,
+     "maximum": 12,
+     "default": 0,
+     "x-ui-component": "slider"
+    },
+    "emotion": {
+     "type": "string",
+     "description": "Emotion of the speech. auto (default) lets the model pick the most natural emotion from the text.",
+     "enum": [
+      "auto",
+      "happy",
+      "sad",
+      "angry",
+      "fearful",
+      "disgusted",
+      "surprised",
+      "calm"
+     ],
+     "default": "auto",
+     "x-ui-component": "select"
+    },
+    "language_boost": {
+     "type": "string",
+     "description": "Language hint that improves recognition of the text's language or dialect. auto (default) detects it automatically.",
+     "enum": [
+      "auto",
+      "English",
+      "Chinese",
+      "Chinese,Yue",
+      "Japanese",
+      "Korean",
+      "Spanish",
+      "French",
+      "Portuguese",
+      "German",
+      "Italian",
+      "Arabic",
+      "Russian",
+      "Turkish",
+      "Dutch",
+      "Ukrainian",
+      "Vietnamese",
+      "Indonesian",
+      "Thai",
+      "Polish",
+      "Romanian",
+      "Greek",
+      "Czech",
+      "Finnish",
+      "Hindi",
+      "Bulgarian",
+      "Danish",
+      "Hebrew",
+      "Malay",
+      "Persian",
+      "Slovak",
+      "Swedish",
+      "Croatian",
+      "Filipino",
+      "Hungarian",
+      "Norwegian",
+      "Slovenian",
+      "Catalan",
+      "Nynorsk",
+      "Tamil",
+      "Afrikaans"
+     ],
+     "default": "auto",
+     "x-ui-component": "select"
+    },
+    "output_format": {
+     "type": "string",
+     "description": "Output audio format.",
+     "enum": [
+      "mp3",
+      "wav",
+      "flac"
+     ],
+     "default": "mp3",
+     "x-ui-component": "select"
+    },
+    "sample_rate": {
+     "type": "integer",
+     "description": "Output sample rate.",
+     "enum": [
+      8000,
+      16000,
+      22050,
+      24000,
+      32000,
+      44100
+     ],
+     "default": 32000,
+     "x-ui-component": "select"
+    },
+    "bitrate": {
+     "type": "integer",
+     "description": "Output audio bitrate. Applies to mp3 only.",
+     "enum": [
+      32000,
+      64000,
+      128000,
+      256000
+     ],
+     "default": 128000,
+     "x-ui-component": "select"
+    }
+   },
+   "required": [
+    "model",
+    "text"
+   ],
+   "x-order-properties": [
+    "model",
+    "text",
+    "voice",
+    "speed",
+    "vol",
+    "pitch",
+    "emotion",
+    "language_boost",
+    "output_format",
+    "sample_rate",
+    "bitrate"
+   ]
+  }
+ },
+ "xai/tts-v1": {
+  "catalog": {
+   "model": "xai/tts-v1",
+   "type": "Audio",
+   "displayName": "xAI TTS v1",
+   "price": {
+    "discount": "100",
+    "actual": {
+     "base_price": "0.015"
+    },
+    "origin": {
+     "base_price": "0.015"
+    }
+   }
+  },
+  "input": {
+   "properties": {
+    "model": {
+     "type": "string",
+     "description": "model name",
+     "default": "xai/tts-v1"
+    },
+    "text": {
+     "description": "The text to convert to speech. Maximum 15,000 characters. Supports inline instant tags (e.g. [pause]) and wrapping style tags (e.g. <whisper>text</whisper>).",
+     "type": "string",
+     "x-speech-tags": {
+      "instant": [
+       "[pause]",
+       "[long-pause]",
+       "[hum-tune]",
+       "[laugh]",
+       "[chuckle]",
+       "[giggle]",
+       "[cry]",
+       "[tsk]",
+       "[tongue-click]",
+       "[lip-smack]",
+       "[breath]",
+       "[inhale]",
+       "[exhale]",
+       "[sigh]"
+      ],
+      "wrapping": [
+       "<soft></soft>",
+       "<whisper></whisper>",
+       "<loud></loud>",
+       "<build-intensity></build-intensity>",
+       "<decrease-intensity></decrease-intensity>",
+       "<higher-pitch></higher-pitch>",
+       "<lower-pitch></lower-pitch>",
+       "<slow></slow>",
+       "<fast></fast>",
+       "<sing-song></sing-song>",
+       "<singing></singing>",
+       "<laugh-speak></laugh-speak>",
+       "<emphasis></emphasis>"
+      ]
+     }
+    },
+    "language": {
+     "description": "BCP-47 language code or 'auto' for automatic language detection. Case-insensitive.",
+     "type": "string",
+     "default": "auto",
+     "enum": [
+      "auto",
+      "en",
+      "zh",
+      "ar-EG",
+      "ar-SA",
+      "ar-AE",
+      "bn",
+      "fr",
+      "de",
+      "hi",
+      "id",
+      "it",
+      "ja",
+      "ko",
+      "pt-BR",
+      "pt-PT",
+      "ru",
+      "es-MX",
+      "es-ES",
+      "tr",
+      "vi"
+     ],
+     "x-ui-component": "select",
+     "x-enum-labels": {
+      "auto": "Auto Detect",
+      "en": "English",
+      "zh": "Chinese (Mandarin)",
+      "ar-EG": "Arabic (Egypt)",
+      "ar-SA": "Arabic (Saudi Arabia)",
+      "ar-AE": "Arabic (UAE)",
+      "bn": "Bengali",
+      "fr": "French",
+      "de": "German",
+      "hi": "Hindi",
+      "id": "Indonesian",
+      "it": "Italian",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "pt-BR": "Portuguese (Brazil)",
+      "pt-PT": "Portuguese (Portugal)",
+      "ru": "Russian",
+      "es-MX": "Spanish (Mexico)",
+      "es-ES": "Spanish (Spain)",
+      "tr": "Turkish",
+      "vi": "Vietnamese"
+     }
+    },
+    "voice_id": {
+     "description": "Voice identifier. Multilingual voices (ara, eve, leo, rex, sal) support all languages; other voices are optimized for their native language and will cascade-update the language field.",
+     "type": "string",
+     "default": "eve",
+     "enum": [
+      "ara",
+      "eve",
+      "leo",
+      "rex",
+      "sal",
+      "jpi39icg",
+      "d18jlf6v",
+      "33g9t0jl",
+      "26w6ihxi",
+      "dr8gqysu",
+      "wy0m9l5w",
+      "om17cury",
+      "x7avnu1k",
+      "bcs7l2c3",
+      "hqxr4yub",
+      "h27ltdnz",
+      "89q2pnko",
+      "73xd5dum",
+      "0p0rt7o1",
+      "hbxkrnwm",
+      "69smp8rm",
+      "yis75yfp",
+      "ekhwx401",
+      "jupvcf34",
+      "0hhfxxqq",
+      "0ih5oi34",
+      "gwnexu6y",
+      "97zmdc6s",
+      "fc7de6afcf6c",
+      "7a9ee820b342",
+      "0895a5b8ce5c",
+      "f8cf5c2c78d4",
+      "96819d0bd28d",
+      "79f3a8b96d43",
+      "78a495fdbb39",
+      "e22152e06fd8",
+      "490ea3be50b1",
+      "1f046a033914",
+      "dfe7b9e7d217",
+      "c3a2c594479e",
+      "83c6f4fea98e",
+      "34fd4dce1ba3",
+      "d634b6da3d3b",
+      "670a0c3ac005",
+      "182a91893636",
+      "d0cb9ff07d95",
+      "b1a7441b97a1",
+      "bf9fe5b5f981",
+      "b5ae17439907",
+      "a0401c9101f8",
+      "23be42535a45",
+      "abfbdf26f115",
+      "6da5baee46d0",
+      "3d030bc92a87",
+      "a13662ba951c",
+      "58d27475085e",
+      "247783ebdd51",
+      "244e27b39200",
+      "97fabd54445f",
+      "37329fd8895a",
+      "2badb5f46b1e",
+      "1b12d5daee6b",
+      "908c4626660f",
+      "4ff93971bfdc",
+      "70013edeb8e8",
+      "35c8d7f60dc8",
+      "23468361b4ef",
+      "458705c07139",
+      "41321eb41295",
+      "40f31906b23d",
+      "3a7889066fa2"
+     ],
+     "x-ui-component": "select",
+     "x-enum-options": {
+      "ara": {
+       "name": "Ara",
+       "language": "multilingual",
+       "gender": "female",
+       "example": "https://data.x.ai/audio-samples/voice_ara.mp3"
+      },
+      "eve": {
+       "name": "Eve",
+       "language": "multilingual",
+       "gender": "female",
+       "example": "https://data.x.ai/audio-samples/voice_eve.mp3"
+      },
+      "leo": {
+       "name": "Leo",
+       "language": "multilingual",
+       "gender": "male",
+       "example": "https://data.x.ai/audio-samples/voice_leo.mp3"
+      },
+      "rex": {
+       "name": "Rex",
+       "language": "multilingual",
+       "gender": "male",
+       "example": "https://data.x.ai/audio-samples/voice_rex.mp3"
+      },
+      "sal": {
+       "name": "Sal",
+       "language": "multilingual",
+       "gender": "male",
+       "example": "https://data.x.ai/audio-samples/voice_sal.mp3"
+      },
+      "jpi39icg": {
+       "name": "Jian",
+       "language": "zh-CN",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/5_Jian_jpi39icg.mp3"
+      },
+      "d18jlf6v": {
+       "name": "Hao",
+       "language": "zh-CN",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/6_Hao_d18jlf6v.mp3"
+      },
+      "33g9t0jl": {
+       "name": "Xia",
+       "language": "zh-CN",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/7_Xia_33g9t0jl.mp3"
+      },
+      "26w6ihxi": {
+       "name": "Pavel",
+       "language": "ru",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/8_Pavel_26w6ihxi.mp3"
+      },
+      "dr8gqysu": {
+       "name": "Andrei",
+       "language": "ru",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/9_Andrei_dr8gqysu.mp3"
+      },
+      "wy0m9l5w": {
+       "name": "Dmitri",
+       "language": "ru",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/10_Dmitri_wy0m9l5w.mp3"
+      },
+      "om17cury": {
+       "name": "Irina",
+       "language": "ru",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/11_Irina_om17cury.mp3"
+      },
+      "x7avnu1k": {
+       "name": "Enzo",
+       "language": "it",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/12_Enzo_x7avnu1k.mp3"
+      },
+      "bcs7l2c3": {
+       "name": "Matteo",
+       "language": "it",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/13_Matteo_bcs7l2c3.mp3"
+      },
+      "hqxr4yub": {
+       "name": "Luca",
+       "language": "it",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/14_Luca_hqxr4yub.mp3"
+      },
+      "h27ltdnz": {
+       "name": "Alessandro",
+       "language": "it",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/15_Alessandro_h27ltdnz.mp3"
+      },
+      "89q2pnko": {
+       "name": "Karan",
+       "language": "hi",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/16_Karan_89q2pnko.mp3"
+      },
+      "73xd5dum": {
+       "name": "Ananya",
+       "language": "hi",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/17_Ananya_73xd5dum.mp3"
+      },
+      "0p0rt7o1": {
+       "name": "Remi",
+       "language": "fr",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/18_Remi_0p0rt7o1.mp3"
+      },
+      "hbxkrnwm": {
+       "name": "Hugo",
+       "language": "fr",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/19_Hugo_hbxkrnwm.mp3"
+      },
+      "69smp8rm": {
+       "name": "Camille",
+       "language": "fr",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/20_Camille_69smp8rm.mp3"
+      },
+      "yis75yfp": {
+       "name": "Manuel",
+       "language": "es",
+       "gender": "male",
+       "age": "old",
+       "example": "https://static.atlascloud.ai/media/audios/21_Manuel_yis75yfp.mp3"
+      },
+      "ekhwx401": {
+       "name": "Javier",
+       "language": "es",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/22_Javier_ekhwx401.mp3"
+      },
+      "jupvcf34": {
+       "name": "Diego",
+       "language": "es",
+       "example": "https://static.atlascloud.ai/media/audios/23_Diego_jupvcf34.mp3"
+      },
+      "0hhfxxqq": {
+       "name": "Andres",
+       "language": "es",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/24_Andres_0hhfxxqq.mp3"
+      },
+      "0ih5oi34": {
+       "name": "Kasper",
+       "language": "da",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/25_Kasper_0ih5oi34.mp3"
+      },
+      "gwnexu6y": {
+       "name": "Lars",
+       "language": "da",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/26_Lars_gwnexu6y.mp3"
+      },
+      "97zmdc6s": {
+       "name": "Ida",
+       "language": "da",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/27_Ida_97zmdc6s.mp3"
+      },
+      "fc7de6afcf6c": {
+       "name": "Duc",
+       "language": "vi",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/28_Duc_fc7de6afcf6c.mp3"
+      },
+      "7a9ee820b342": {
+       "name": "Minh",
+       "language": "vi",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/45_Minh_7a9ee820b342.mp3"
+      },
+      "0895a5b8ce5c": {
+       "name": "Mai",
+       "language": "vi",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/70_Mai_0895a5b8ce5c.mp3"
+      },
+      "f8cf5c2c78d4": {
+       "name": "Grace",
+       "language": "en",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/29_Grace_f8cf5c2c78d4.mp3"
+      },
+      "96819d0bd28d": {
+       "name": "Daniel",
+       "language": "en",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/42_Daniel_96819d0bd28d.mp3"
+      },
+      "79f3a8b96d43": {
+       "name": "Claire",
+       "language": "en",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/46_Claire_79f3a8b96d43.mp3"
+      },
+      "78a495fdbb39": {
+       "name": "James",
+       "language": "en",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/47_James_78a495fdbb39.mp3"
+      },
+      "e22152e06fd8": {
+       "name": "Axel",
+       "language": "sv-SE",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/30_Axel_e22152e06fd8.mp3"
+      },
+      "490ea3be50b1": {
+       "name": "Saga",
+       "language": "sv-SE",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/53_Saga_490ea3be50b1.mp3"
+      },
+      "1f046a033914": {
+       "name": "Erik",
+       "language": "sv-SE",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/67_Erik_1f046a033914.mp3"
+      },
+      "dfe7b9e7d217": {
+       "name": "Valtteri",
+       "language": "fi",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/31_Valtteri_dfe7b9e7d217.mp3"
+      },
+      "c3a2c594479e": {
+       "name": "Helmi",
+       "language": "fi",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/34_Helmi_c3a2c594479e.mp3"
+      },
+      "83c6f4fea98e": {
+       "name": "Eero",
+       "language": "fi",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/44_Eero_83c6f4fea98e.mp3"
+      },
+      "34fd4dce1ba3": {
+       "name": "Elina",
+       "language": "fi",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/61_Elina_34fd4dce1ba3.mp3"
+      },
+      "d634b6da3d3b": {
+       "name": "Aylin",
+       "language": "tr",
+       "gender": "female",
+       "age": "old",
+       "example": "https://static.atlascloud.ai/media/audios/32_Aylin_d634b6da3d3b.mp3"
+      },
+      "670a0c3ac005": {
+       "name": "Emre",
+       "language": "tr",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/50_Emre_670a0c3ac005.mp3"
+      },
+      "182a91893636": {
+       "name": "Kaan",
+       "language": "tr",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/69_Kaan_182a91893636.mp3"
+      },
+      "d0cb9ff07d95": {
+       "name": "Sakura",
+       "language": "ja",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/33_Sakura_d0cb9ff07d95.mp3"
+      },
+      "b1a7441b97a1": {
+       "name": "Ren",
+       "language": "ja",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/37_Ren_b1a7441b97a1.mp3"
+      },
+      "bf9fe5b5f981": {
+       "name": "Jun-seo",
+       "language": "ko",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/35_Jun-seo_bf9fe5b5f981.mp3"
+      },
+      "b5ae17439907": {
+       "name": "Min-jun",
+       "language": "ko",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/36_Min-jun_b5ae17439907.mp3"
+      },
+      "a0401c9101f8": {
+       "name": "Seo-yeon",
+       "language": "ko",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/40_Seo-yeon_a0401c9101f8.mp3"
+      },
+      "23be42535a45": {
+       "name": "Ji-yeon",
+       "language": "ko",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/65_Ji-yeon_23be42535a45.mp3"
+      },
+      "abfbdf26f115": {
+       "name": "Mateus",
+       "language": "pt",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/38_Mateus_abfbdf26f115.mp3"
+      },
+      "6da5baee46d0": {
+       "name": "Beatriz",
+       "language": "pt",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/49_Beatriz_6da5baee46d0.mp3"
+      },
+      "3d030bc92a87": {
+       "name": "Rafael",
+       "language": "pt",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/57_Rafael_3d030bc92a87.mp3"
+      },
+      "a13662ba951c": {
+       "name": "Thijs",
+       "language": "nl",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/39_Thijs_a13662ba951c.mp3"
+      },
+      "58d27475085e": {
+       "name": "Femke",
+       "language": "nl",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/51_Femke_58d27475085e.mp3"
+      },
+      "247783ebdd51": {
+       "name": "Noor",
+       "language": "nl",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/63_Noor_247783ebdd51.mp3"
+      },
+      "244e27b39200": {
+       "name": "Ruben",
+       "language": "nl",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/64_Ruben_244e27b39200.mp3"
+      },
+      "97fabd54445f": {
+       "name": "Katarzyna",
+       "language": "pl",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/41_Katarzyna_97fabd54445f.mp3"
+      },
+      "37329fd8895a": {
+       "name": "Mateusz",
+       "language": "pl",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/59_Mateusz_37329fd8895a.mp3"
+      },
+      "2badb5f46b1e": {
+       "name": "Jakub",
+       "language": "pl",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/62_Jakub_2badb5f46b1e.mp3"
+      },
+      "1b12d5daee6b": {
+       "name": "Aleksandra",
+       "language": "pl",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/68_Aleksandra_1b12d5daee6b.mp3"
+      },
+      "908c4626660f": {
+       "name": "Krit",
+       "language": "th",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/43_Krit_908c4626660f.mp3"
+      },
+      "4ff93971bfdc": {
+       "name": "Aroon",
+       "language": "th",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/52_Aroon_4ff93971bfdc.mp3"
+      },
+      "70013edeb8e8": {
+       "name": "Khalid",
+       "language": "ar",
+       "gender": "male",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/48_Khalid_70013edeb8e8.mp3"
+      },
+      "35c8d7f60dc8": {
+       "name": "Layla",
+       "language": "ar",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/60_Layla_35c8d7f60dc8.mp3"
+      },
+      "23468361b4ef": {
+       "name": "Tariq",
+       "language": "ar",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/66_Tariq_23468361b4ef.mp3"
+      },
+      "458705c07139": {
+       "name": "Clara",
+       "language": "de",
+       "gender": "female",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/54_Clara_458705c07139.mp3"
+      },
+      "41321eb41295": {
+       "name": "Moritz",
+       "language": "de",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/55_Moritz_41321eb41295.mp3"
+      },
+      "40f31906b23d": {
+       "name": "Niklas",
+       "language": "de",
+       "gender": "male",
+       "age": "middle-aged",
+       "example": "https://static.atlascloud.ai/media/audios/56_Niklas_40f31906b23d.mp3"
+      },
+      "3a7889066fa2": {
+       "name": "Lena",
+       "language": "de",
+       "gender": "female",
+       "age": "young",
+       "example": "https://static.atlascloud.ai/media/audios/58_Lena_3a7889066fa2.mp3"
+      }
+     }
+    },
+    "codec": {
+     "description": "Audio codec for the output.",
+     "type": "string",
+     "default": "mp3",
+     "enum": [
+      "mp3",
+      "wav",
+      "pcm",
+      "mulaw",
+      "alaw"
+     ],
+     "x-ui-component": "select"
+    },
+    "sample_rate": {
+     "description": "Sample rate in Hz. Supported values: 8000, 16000, 22050, 24000, 44100, 48000.",
+     "type": "integer",
+     "default": 24000,
+     "enum": [
+      8000,
+      16000,
+      22050,
+      24000,
+      44100,
+      48000
+     ],
+     "x-ui-component": "select"
+    },
+    "bit_rate": {
+     "description": "Bit rate in bps. Applies to MP3 codec only. Supported values: 32000, 64000, 96000, 128000, 192000.",
+     "type": "integer",
+     "default": 128000,
+     "enum": [
+      32000,
+      64000,
+      96000,
+      128000,
+      192000
+     ],
+     "x-ui-component": "select"
+    },
+    "speed": {
+     "description": "Speech speed multiplier. 1.0 is normal speed. Values below 1.0 slow down speech, values above 1.0 speed it up. Range: 0.7 to 1.5.",
+     "type": "number",
+     "default": 1.0,
+     "minimum": 0.7,
+     "maximum": 1.5
+    },
+    "text_normalization": {
+     "description": "Enable text normalization before synthesis. When enabled, the model normalizes written-form text (e.g. numbers, abbreviations, symbols) into spoken-form before generating audio.",
+     "type": "boolean",
+     "default": false
+    },
+    "optimize_streaming_latency": {
+     "description": "Latency optimization level for streaming synthesis. 0 (default): No optimization — best audio quality. 1: Reduced first-chunk size for lower time-to-first-audio, with minor quality tradeoff at chunk boundaries. 2: Further reduced first-chunk size for lowest time-to-first-audio, with more noticeable quality tradeoff at chunk boundaries.",
+     "type": "integer",
+     "default": 0,
+     "enum": [
+      0,
+      1,
+      2
+     ],
+     "x-ui-component": "select",
+     "x-enum-labels": {
+      "0": "Best quality (no optimization)",
+      "1": "Lower latency, minor quality tradeoff",
+      "2": "Lowest latency, noticeable quality tradeoff"
+     }
+    }
+   },
+   "required": [
+    "model",
+    "text",
+    "language"
+   ],
+   "type": "object",
+   "x-order-properties": [
+    "model",
+    "text",
+    "language",
+    "voice_id",
+    "codec",
+    "sample_rate",
+    "bit_rate",
+    "speed",
+    "text_normalization",
+    "optimize_streaming_latency"
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "jpi39icg",
+         "d18jlf6v",
+         "33g9t0jl"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "zh"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "26w6ihxi",
+         "dr8gqysu",
+         "wy0m9l5w",
+         "om17cury"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "ru"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "x7avnu1k",
+         "bcs7l2c3",
+         "hqxr4yub",
+         "h27ltdnz"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "it"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "89q2pnko",
+         "73xd5dum"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "hi"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "0p0rt7o1",
+         "hbxkrnwm",
+         "69smp8rm"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "fr"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "yis75yfp",
+         "ekhwx401",
+         "jupvcf34",
+         "0hhfxxqq"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "es-ES"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "fc7de6afcf6c",
+         "7a9ee820b342",
+         "0895a5b8ce5c"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "vi"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "f8cf5c2c78d4",
+         "96819d0bd28d",
+         "79f3a8b96d43",
+         "78a495fdbb39"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "en"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "d634b6da3d3b",
+         "670a0c3ac005",
+         "182a91893636"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "tr"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "d0cb9ff07d95",
+         "b1a7441b97a1"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "ja"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "bf9fe5b5f981",
+         "b5ae17439907",
+         "a0401c9101f8",
+         "23be42535a45"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "ko"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "abfbdf26f115",
+         "6da5baee46d0",
+         "3d030bc92a87"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "pt-PT"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "70013edeb8e8",
+         "35c8d7f60dc8",
+         "23468361b4ef"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "ar-EG"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice_id": {
+        "enum": [
+         "458705c07139",
+         "41321eb41295",
+         "40f31906b23d",
+         "3a7889066fa2"
+        ]
+       }
+      },
+      "required": [
+       "voice_id"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language": {
+        "const": "de"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "elevenlabs/v3/text-to-speech": {
+  "catalog": {
+   "model": "elevenlabs/v3/text-to-speech",
+   "type": "Audio",
+   "displayName": "ElevenLabs v3 Text-to-Speech",
+   "price": {
+    "discount": "100",
+    "actual": {
+     "base_price": "0.1"
+    },
+    "origin": {
+     "base_price": "0.1"
+    }
+   }
+  },
+  "input": {
+   "properties": {
+    "model": {
+     "type": "string",
+     "description": "model name",
+     "default": "elevenlabs/v3/text-to-speech"
+    },
+    "text": {
+     "description": "The text to convert to speech. Maximum 5,000 characters.",
+     "type": "string",
+     "maxLength": 5000,
+     "minLength": 1
+    },
+    "voice": {
+     "description": "Voice identifier. Multilingual voices (Bella, Charlie, Liam, Jessica) support all languages; other voices are optimized for their native language and will cascade-update the language field.",
+     "type": "string",
+     "default": "hpp4J3VqNfWAUOO0d1Us",
+     "enum": [
+      "hpp4J3VqNfWAUOO0d1Us",
+      "CwhRBWXzGAHq8TQ4Fs17",
+      "EXAVITQu4vr4xnSDxMaL",
+      "FGY2WhTYpPnrIDTdsKH5",
+      "IKne3meq5aSn9XLyUdCD",
+      "JBFqnCBsd6RMkjVDRZzb",
+      "N2lVS1w4EtoT3dr4eOWO",
+      "SAz9YHcvj6GT2YYXdXww",
+      "SOYHLrjzK2X1ezoPC6cr",
+      "TX3LPaxmHKxFdv7VOQHJ",
+      "Xb7hH8MSUJpSbSDYk0k2",
+      "XrExE9yKIg1WjnnlVkGX",
+      "bIHbv24MWmeRgasZH58o",
+      "cgSgspJ2msm6clMCkdW9",
+      "cjVigY5qzO86Huf0OWal",
+      "iP95p4xoKVk53GoZ742B",
+      "nPczCjzI2devNBz1zQrb",
+      "onwK4e9ZLuTAKqWW03F9",
+      "pFZP5JQG7iQjIQuC4Bku",
+      "pNInz6obpgDQGcFmaJgB",
+      "pqHfZKP75CvOlQylNhV4"
+     ],
+     "x-ui-component": "select",
+     "x-enum-options": {
+      "hpp4J3VqNfWAUOO0d1Us": {
+       "name": "Bella",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_bella.mp3"
+      },
+      "CwhRBWXzGAHq8TQ4Fs17": {
+       "name": "Roger",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_roger.mp3"
+      },
+      "EXAVITQu4vr4xnSDxMaL": {
+       "name": "Sarah",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_sarah.mp3"
+      },
+      "FGY2WhTYpPnrIDTdsKH5": {
+       "name": "Laura",
+       "language": "fr",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_laura.mp3"
+      },
+      "IKne3meq5aSn9XLyUdCD": {
+       "name": "Charlie",
+       "language": "zh-CN",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_charlie.mp3"
+      },
+      "JBFqnCBsd6RMkjVDRZzb": {
+       "name": "George",
+       "language": "ja",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_george.mp3"
+      },
+      "N2lVS1w4EtoT3dr4eOWO": {
+       "name": "Callum",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_callum.mp3"
+      },
+      "SAz9YHcvj6GT2YYXdXww": {
+       "name": "River",
+       "language": "zh-CN",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_river.mp3"
+      },
+      "SOYHLrjzK2X1ezoPC6cr": {
+       "name": "Harry",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_harry.mp3"
+      },
+      "TX3LPaxmHKxFdv7VOQHJ": {
+       "name": "Liam",
+       "language": "de",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_liam.mp3"
+      },
+      "Xb7hH8MSUJpSbSDYk0k2": {
+       "name": "Alice",
+       "language": "ja",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_alice.mp3"
+      },
+      "XrExE9yKIg1WjnnlVkGX": {
+       "name": "Matilda",
+       "language": "it",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_matilda.mp3"
+      },
+      "bIHbv24MWmeRgasZH58o": {
+       "name": "Will",
+       "language": "es",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_will.mp3"
+      },
+      "cgSgspJ2msm6clMCkdW9": {
+       "name": "Jessica",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_jessica.mp3"
+      },
+      "cjVigY5qzO86Huf0OWal": {
+       "name": "Eric",
+       "language": "fr",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_eric.mp3"
+      },
+      "iP95p4xoKVk53GoZ742B": {
+       "name": "Chris",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_chris.mp3"
+      },
+      "nPczCjzI2devNBz1zQrb": {
+       "name": "Brian",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_brian.mp3"
+      },
+      "onwK4e9ZLuTAKqWW03F9": {
+       "name": "Daniel",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_daniel.mp3"
+      },
+      "pFZP5JQG7iQjIQuC4Bku": {
+       "name": "Lily",
+       "language": "en-US",
+       "gender": "female",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_lily.mp3"
+      },
+      "pNInz6obpgDQGcFmaJgB": {
+       "name": "Adam",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_adam.mp3"
+      },
+      "pqHfZKP75CvOlQylNhV4": {
+       "name": "Bill",
+       "language": "en-US",
+       "gender": "male",
+       "example": "https://static.atlascloud.ai/media/audios/voice_preview_bill.mp3"
+      }
+     }
+    },
+    "language_code": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Language code (ISO 639-1) used to enforce a language for the model."
+    },
+    "stability": {
+     "default": 0.5,
+     "minimum": 0,
+     "type": "number",
+     "maximum": 1,
+     "description": "Voice stability (0-1)"
+    },
+    "apply_text_normalization": {
+     "default": "auto",
+     "type": "string",
+     "enum": [
+      "auto",
+      "on",
+      "off"
+     ],
+     "description": "This parameter controls text normalization with three modes: 'auto', 'on', and 'off'. When set to 'auto', the system will automatically decide whether to apply text normalization (e.g., spelling out numbers). With 'on', text normalization will always be applied, while with 'off', it will be skipped."
+    }
+   },
+   "required": [
+    "model",
+    "text"
+   ],
+   "type": "object",
+   "x-order-properties": [
+    "model",
+    "text",
+    "voice",
+    "stability",
+    "apply_text_normalization"
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "IKne3meq5aSn9XLyUdCD",
+         "SAz9YHcvj6GT2YYXdXww"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "zh"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "JBFqnCBsd6RMkjVDRZzb",
+         "Xb7hH8MSUJpSbSDYk0k2"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "ja"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "XrExE9yKIg1WjnnlVkGX"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "it"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "FGY2WhTYpPnrIDTdsKH5",
+         "cjVigY5qzO86Huf0OWal"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "fr"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "TX3LPaxmHKxFdv7VOQHJ"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "de"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "bIHbv24MWmeRgasZH58o"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "es"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "voice": {
+        "enum": [
+         "hpp4J3VqNfWAUOO0d1Us",
+         "CwhRBWXzGAHq8TQ4Fs17",
+         "EXAVITQu4vr4xnSDxMaL",
+         "N2lVS1w4EtoT3dr4eOWO",
+         "SOYHLrjzK2X1ezoPC6cr",
+         "cgSgspJ2msm6clMCkdW9",
+         "iP95p4xoKVk53GoZ742B",
+         "nPczCjzI2devNBz1zQrb",
+         "onwK4e9ZLuTAKqWW03F9",
+         "pFZP5JQG7iQjIQuC4Bku",
+         "pNInz6obpgDQGcFmaJgB",
+         "pqHfZKP75CvOlQylNhV4"
+        ]
+       }
+      },
+      "required": [
+       "voice"
+      ]
+     },
+     "then": {
+      "properties": {
+       "language_code": {
+        "const": "en-US"
+       }
+      }
+     }
+    }
+   ]
+  }
  }
 }

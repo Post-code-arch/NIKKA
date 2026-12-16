@@ -54,3 +54,14 @@ L'utilisateur veut commander NIKKA depuis une conversation Claude. Deux routes :
 - **L'interface suit Claude** par sondage léger de `/api/mcp/activity` (révision + projet à afficher, toutes les 2,5 s quand l'onglet est visible) plutôt que par un flux poussé : rien à maintenir ouvert, et ça survit aux redémarrages.
 - `/api/mcp` refuse une requête portant l'en-tête Origin d'un autre site que NIKKA (localhost, `*.local`) : une page web ouverte ailleurs ne peut pas piloter NIKKA. Le reste du modèle de sécurité est inchangé (pas d'authentification ; tout appareil du Wi-Fi peut déjà ouvrir NIKKA).
 
+## 2026-12-16 — Voix off (text to speech via Atlas)
+
+Besoin immédiat : sortir des voix off. Un node **Voix off** dans le Canvas (texte → voix → écouter → télécharger), sans toucher au storyboard.
+
+- **Tout passe par Atlas** (`POST /model/generateAudio`, même suivi par prédiction que l'image et la vidéo) : un seul fournisseur, une seule clé. Vérifié sur le catalogue et les pages `llms.txt` le 2026-12-16 : ElevenLabs v4 / v4 Turbo / v3, MiniMax speech 2.8, Gemini TTS, Qwen TTS, xAI TTS.
+- **Prix par 1 000 caractères** (`pricing.unit: "kchar"`) pour tous les modèles de voix, même quand le catalogue ne donne pas d'unité (ElevenLabs) : vérifié sur la page publiée de chaque modèle. L'estimation lit la longueur du texte ; le prix réel s'apprend à la première facture comme ailleurs.
+- **Voix** : seules celles que le schéma liste (enum + `x-enum-options`, publié en littéral Python, lu par un petit parseur sans `eval`). Un modèle dont le champ voix est libre est refusé (on ne devine pas d'identifiant). Une voix absente de la liste n'est jamais envoyée ; côté serveur, le lancement est refusé avec la raison.
+- **Extraits gratuits** proxyfiés par le serveur (`/api/voices/preview`), seulement depuis `static.atlascloud.ai`, mis en cache dans `storage/voice-previews/` : le navigateur ne parle jamais à un hôte externe, et on écoute avant de payer. Les quelques extraits xAI hébergés ailleurs sont ignorés.
+- Les champs requis qui ont une valeur par défaut sont envoyés avec elle (langue « auto » de xAI) ; le reste garde les réglages par défaut du modèle (stabilité, format MP3…). Pas encore de dialogue multi-voix (`inputs` d'ElevenLabs).
+- Mock : un WAV synthétique (bips syllabiques, 2,4 s) par prise, et un extrait court par voix.
+- Plus tard : voix par personnage de la bible, voix off envoyée aux plans et montée sur la vidéo, effets sonores et musique, lip-sync, outil MCP.

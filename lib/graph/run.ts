@@ -3,7 +3,7 @@ import path from "node:path";
 import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { NodeRun, Take } from "@/db/schema";
-import { generateImage, generateVideo, uploadMedia } from "@/lib/atlas";
+import { generateAudio, generateImage, generateVideo, uploadMedia } from "@/lib/atlas";
 import { projectBudgetRefusal } from "@/lib/atlas/budget";
 import { isMockMode } from "@/lib/atlas/config";
 import { callJson } from "@/lib/digester/llm";
@@ -15,7 +15,9 @@ import { ensurePoller, refreshShotStatus } from "@/lib/jobs/poller";
 import { availableModels, getModel, resolveLlm } from "@/lib/models/registry";
 import { optionKey } from "@/lib/models/options";
 import type { GenericInputs, ModelEntry } from "@/lib/models/types";
-import { CanvasGraphSchema, NODE_SPECS, incoming, isValidEdge, sanitizeGraph, type CanvasGraph, type GraphNode } from "./types";
+import { CanvasGraphSchema, NODE_SPECS, VOICE_MAX_CHARS, incoming, isValidEdge, sanitizeGraph, type CanvasGraph, type GraphNode } from "./types";
+
+export { VOICE_MAX_CHARS };
 
 /**
  * The project canvas: one free node graph per project, independent of
@@ -126,6 +128,30 @@ export function resolvePrompt(graph: CanvasGraph, gen: GraphNode): string {
   return text;
 }
 
+/** Longest text a voice off may read (ElevenLabs' hard limit; long texts are best split). */
+
+/**
+ * The text a Voix off node reads: what arrives on its input when something
+ * is wired there, else the text typed in the node.
+ */
+export function voiceText(graph: CanvasGraph, node: GraphNode): string {
+  return incoming(graph, node.id, "prompt").length ? incomingText(graph, node) : (node.data.text?.trim() ?? "");
+}
+
+/** The text a voice off will read, checked before anything is sent. */
+function speechText(graph: CanvasGraph, node: GraphNode): string {
+  const wired = incoming(graph, node.id, "prompt");
+  if (wired.some((s) => s.type === "promptEnhancer" && !s.data.text?.trim())) {
+    throw new GenerationError("Le prompt enhancer branché n'a pas encore été lancé : clique sur « Améliorer »", 400);
+  }
+  const text = voiceText(graph, node);
+  if (!text) throw new GenerationError(wired.length ? "Le texte branché est vide" : "Écris le texte de la voix off dans le node", 400);
+  if (text.length > VOICE_MAX_CHARS) {
+    throw new GenerationError(`Texte trop long pour une voix off (${text.length} caractères, ${VOICE_MAX_CHARS} au plus) : découpe-le en plusieurs nodes`, 400);
+  }
+  return text;
+}
+
 async function uploadAsset(id: string): Promise<string> {
   const asset = getDb().select().from(schema.assets).where(eq(schema.assets.id, id)).get();
   if (!asset) throw new GenerationError("Fichier introuvable", 404);
@@ -211,6 +237,8 @@ export function estimateRun(projectId: string, opts: RunOptions): RunEstimate {
       estimateCostUsd(model, {
         seconds: billedSecondsOf(node, model, graph, nodeRunsOf(projectId)),
         option: optionKey(model.options, choiceOf(node)),
+        // A voice off is billed on the length of the text it reads.
+        chars: model.kind === "tts" ? voiceText(graph, node).length : undefined,
       }),
   );
   const total = round(unit * variants);
@@ -243,8 +271,16 @@ export async function runNode(projectId: string, opts: RunOptions): Promise<{ es
   const model = nodeModel(node, graph);
   // A cutout or a decomposition works without a prompt (it only says what to keep / isolate).
   const oneImage = node.type === "removeBackground" || node.type === "decompose";
-  const prompt = oneImage ? incomingText(graph, node) : resolvePrompt(graph, node);
+  const speech = node.type === "voiceOver";
+  const prompt = oneImage ? incomingText(graph, node) : speech ? speechText(graph, node) : resolvePrompt(graph, node);
   const generic: GenericInputs = { prompt, durationSec: durationOf(node, model), ...choiceOf(node) };
+  if (speech) {
+    const voice = node.data.voice ?? model.defaultVoice;
+    if (voice && model.voices?.length && !model.voices.some((v) => v.id === voice)) {
+      throw new GenerationError(`${model.label} n'a pas cette voix : choisis-en une dans la liste`, 400);
+    }
+    generic.voice = voice;
+  }
   const runs = nodeRunsOf(projectId);
   const wired = (handle: string) => incoming(graph, node.id, handle);
 
@@ -328,18 +364,20 @@ export async function runNode(projectId: string, opts: RunOptions): Promise<{ es
       .values({
         projectId,
         nodeId: node.id,
-        kind: model.endpoint === "generateVideo" ? "video" : "image",
+        kind: model.endpoint === "generateVideo" ? "video" : model.endpoint === "generateAudio" ? "audio" : "image",
         model: model.id,
         prompt,
         params: body,
         seed,
         status: "queued",
         costEstimatedUsd: estimate.unitCostUsd,
+        meta: generic.voice ? { voice: generic.voice } : undefined,
       })
       .returning()
       .get();
     try {
-      const sub = model.endpoint === "generateImage" ? await generateImage(body) : await generateVideo(body);
+      const sub =
+        model.endpoint === "generateImage" ? await generateImage(body) : model.endpoint === "generateAudio" ? await generateAudio(body) : await generateVideo(body);
       db.update(schema.nodeRuns).set({ predictionId: sub.predictionId }).where(eq(schema.nodeRuns.id, run.id)).run();
       db.insert(schema.jobs).values({ nodeRunId: run.id, predictionId: sub.predictionId, endpoint: sub.endpoint }).run();
     } catch (err) {
@@ -364,6 +402,7 @@ export function sendToShot(runId: string, shotId: string): Take {
   const run = db.select().from(schema.nodeRuns).where(eq(schema.nodeRuns.id, runId)).get();
   if (!run) throw new GenerationError("Résultat introuvable", 404);
   if (run.status !== "completed" || !run.assetId) throw new GenerationError("Ce résultat n'est pas terminé", 400);
+  if (run.kind === "audio") throw new GenerationError("Une voix off ne s'ajoute pas encore aux prises d'un plan : télécharge-la", 400);
   const shot = db.select().from(schema.shots).where(eq(schema.shots.id, shotId)).get();
   if (!shot) throw new GenerationError("Plan introuvable", 404);
   const sequence = db.select().from(schema.sequences).where(eq(schema.sequences.id, shot.sequenceId)).get();

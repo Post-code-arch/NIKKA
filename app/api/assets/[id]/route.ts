@@ -12,7 +12,18 @@ type Ctx = { params: Promise<{ id: string }> };
 const TYPES: Record<string, string> = {
   ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
   ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime",
+  ".mp3": "audio/mpeg", ".wav": "audio/wav", ".flac": "audio/flac", ".ogg": "audio/ogg", ".opus": "audio/opus", ".aac": "audio/aac",
 };
+
+/** `?download=name`: saved under that name (its extension is the file's own). */
+function disposition(req: Request, file: string): Record<string, string> {
+  const asked = new URL(req.url).searchParams.get("download");
+  if (asked === null) return {};
+  const base = asked.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[\u0000-\u001f"\\/:*?<>|]+/g, " ").trim().slice(0, 120) || "nikka";
+  const name = `${base}${path.extname(file).toLowerCase()}`;
+  const ascii = name.replace(/[^\x20-\x7e]/g, "_");
+  return { "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}` };
+}
 
 /**
  * Serves a locally stored asset (never an Atlas URL). Supports byte ranges,
@@ -31,6 +42,7 @@ export const GET = handle(async (req: Request, { params }: Ctx) => {
     "Content-Type": TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream",
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, max-age=31536000, immutable",
+    ...disposition(req, file),
   };
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") ?? "");
   if (range && (range[1] || range[2])) {

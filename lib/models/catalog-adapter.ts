@@ -1,7 +1,7 @@
 import { START_IMAGE_FIELDS, findField } from "@/lib/atlas/schema-body";
 import type { CatalogModel, ModelInputSchema, SchemaProperty } from "@/lib/atlas/schemas";
 import { optionFields, parseSize, type ModelOptions } from "./options";
-import type { GenericInputs, ModelEntry, ModelKind, ModelTier } from "./types";
+import type { GenerationEndpoint, GenericInputs, ModelEntry, ModelKind, ModelTier, PricingUnit, Voice } from "./types";
 
 /**
  * Turns an Atlas catalog model + its published input schema into a NIKKA
@@ -16,9 +16,9 @@ export interface ModelDescriptor {
   id: string;
   label: string;
   kind: MediaKind;
-  endpoint: "generateImage" | "generateVideo";
+  endpoint: GenerationEndpoint;
   tier: ModelTier;
-  pricing: { unit: "image" | "second" | "request"; usd: number };
+  pricing: { unit: PricingUnit; usd: number };
   /** The catalog gave no unit: the conservative one was assumed. */
   priceUnitAssumed?: boolean;
   fields: {
@@ -39,6 +39,8 @@ export interface ModelDescriptor {
     sourceImage?: string;
     /** Decomposition: most outputs (base + layers). */
     layerCount?: { name: string; min: number; max: number };
+    /** Text to speech: the voice field and the voices its schema lists. */
+    voice?: { name: string; values: Voice[]; default?: string };
   };
   /** Fixed values sent with every call (audio off…). */
   fixed: Record<string, unknown>;
@@ -74,6 +76,12 @@ export function classify(m: Pick<CatalogModel, "model" | "type">): ModelKind | n
     if (/layer-decomposition|layered|decompos/.test(id)) return "layers";
     if (/text-to-image|\/t2i\b|generate$/.test(id)) return "t2i";
     if (/edit|image-to-image|\/i2i\b|reference/.test(id)) return "i2i";
+    return null;
+  }
+  if (m.type === "Audio") {
+    // A voice reading a text. Speech-to-text (asr, stt), music and sound effects are other tools.
+    if (/(^|[/-])(asr|stt)([/-]|$)|music|sfx|sound|lyrics|song/.test(id)) return null;
+    if (/text-to-speech|(^|[/-])tts([/-]|$)|\/speech-\d/.test(id)) return "tts";
     return null;
   }
   if (m.type === "Video") {
@@ -168,6 +176,18 @@ export function describe(m: CatalogModel, schema: ModelInputSchema, price: { usd
     if (!fields.startImage) throw new Error(`${m.model} : aucun champ d'image de départ dans le schéma`);
     fields.endImage = claim(findField(schema, END_IMAGE_FIELDS));
   }
+  if (kind === "tts") {
+    // The text read is the "prompt" (the price follows its length).
+    fields.prompt = claim(findField(schema, ["text", "prompt", "input"]));
+    const v = findField(schema, ["voice", "voice_id"]);
+    if (v) {
+      const values = voicesOf(props[v]);
+      // A free-text voice field would need a voice id we cannot list: not supported (never guessed).
+      if (!values.length) throw new Error(`${m.model} : voix non listées dans le schéma`);
+      const def = props[v].default;
+      fields.voice = { name: claim(v)!, values, ...(typeof def === "string" ? { default: def } : {}) };
+    }
+  }
   if (kind === "i2v" || kind === "t2v" || kind === "v2v" || kind === "r2v") {
     const d = props.duration;
     if (d) {
@@ -181,7 +201,8 @@ export function describe(m: CatalogModel, schema: ModelInputSchema, price: { usd
   }
 
   const fixed: Record<string, unknown> = {};
-  const options = readOptions(props, kind);
+  // Text to speech: only the text and the voice are chosen; the rest keeps the model's defaults.
+  const options = kind === "tts" ? {} : readOptions(props, kind);
   for (const o of [options.format, options.sizes, options.definition, options.quality]) if (o) used.add(o.field);
   // Generated audio costs extra and NIKKA mounts sound later.
   if (props.generate_audio && typeOf(props.generate_audio) === "boolean") {
@@ -191,21 +212,28 @@ export function describe(m: CatalogModel, schema: ModelInputSchema, price: { usd
 
   const unfilled = (schema.required ?? []).filter((k) => !used.has(k) && props[k]?.default === undefined);
   if (unfilled.length) throw new Error(`${m.model} : champs requis non pris en charge (${unfilled.join(", ")})`);
+  // Text to speech: a required setting that has a default is sent with it (xAI's language: "auto").
+  if (kind === "tts") {
+    for (const k of schema.required ?? []) if (k !== "model" && !used.has(k) && props[k]?.default !== undefined) fixed[k] = props[k].default;
+  }
   // A cutout or a decomposition works without a prompt (it only narrows what is kept).
   if (!fields.prompt && kind !== "i2v" && kind !== "cutout" && kind !== "layers") throw new Error(`${m.model} : pas de champ prompt`);
 
   const video = kind === "i2v" || kind === "t2v" || kind === "v2v" || kind === "r2v";
+  const speech = kind === "tts";
   // A decomposition is priced per image returned (base + layers); the estimate takes the most it may return.
-  const unit = price?.unit === "image" || price?.unit === "second" ? price.unit : video ? "second" : "image";
+  // Text to speech is priced per 1,000 characters: checked on the published page of every voice model on
+  // Atlas (ElevenLabs, MiniMax, Qwen, Gemini, xAI) on 2026-12-16, even where the catalog gives no unit.
+  const unit: PricingUnit = speech ? "kchar" : price?.unit === "image" || price?.unit === "second" ? price.unit : video ? "second" : "image";
   const usd = price?.usd ?? 0;
   return {
     id: m.model,
     label: label(m),
     kind,
-    endpoint: video ? "generateVideo" : "generateImage",
+    endpoint: video ? "generateVideo" : speech ? "generateAudio" : "generateImage",
     tier: kind === "t2i" && usd < 0.01 ? "sketch" : video ? "draft" : "quality",
     pricing: { unit, usd },
-    ...(price?.unit ? {} : { priceUnitAssumed: true }),
+    ...(price?.unit || speech ? {} : { priceUnitAssumed: true }),
     fields,
     fixed,
     ...(Object.keys(options).length ? { options } : {}),
@@ -249,6 +277,105 @@ function readOptions(props: ModelInputSchema["properties"], kind: MediaKind): Mo
   return o;
 }
 
+/** Atlas hosts the voice samples there; the only host NIKKA fetches them from. */
+export const VOICE_PREVIEW_HOST = "static.atlascloud.ai";
+const isVoicePreview = (u: string) => {
+  try {
+    const url = new URL(u);
+    return url.protocol === "https:" && url.hostname === VOICE_PREVIEW_HOST;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The voices of a voice field: its enum, named and described by Atlas's
+ * `x-enum-options` (name, language, gender, a sample) when present.
+ */
+export function voicesOf(p: SchemaProperty): Voice[] {
+  const ids = (p.enum ?? []).filter((v): v is string => typeof v === "string" && v.length > 0);
+  const raw = (p as Record<string, unknown>)["x-enum-options"];
+  let info: Record<string, Record<string, unknown>> = {};
+  try {
+    const parsed = typeof raw === "string" ? parseLiteral(raw) : raw;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) info = parsed as typeof info;
+  } catch {
+    // Unreadable descriptions: the voices keep their ids as names.
+  }
+  return ids.map((id) => {
+    const o = info[id] && typeof info[id] === "object" ? info[id] : {};
+    const str = (k: string) => (typeof o[k] === "string" && o[k] ? (o[k] as string) : undefined);
+    const preview = str("example");
+    return {
+      id,
+      name: str("name") ?? id,
+      ...(str("language") ? { language: str("language") } : {}),
+      ...(str("gender") ? { gender: str("gender") } : {}),
+      ...(preview && isVoicePreview(preview) ? { preview } : {}),
+    };
+  });
+}
+
+/**
+ * Reads a JSON or Python literal (Atlas publishes `x-enum-options` as a
+ * Python dict: single quotes, True/False/None). Strings, numbers, booleans,
+ * null, lists and dicts; anything else throws.
+ */
+export function parseLiteral(src: string): unknown {
+  let i = 0;
+  const ws = () => {
+    while (i < src.length && /\s/.test(src[i])) i++;
+  };
+  const value = (): unknown => {
+    ws();
+    const c = src[i];
+    if (c === "{" || c === "[") {
+      const close = c === "{" ? "}" : "]";
+      i++;
+      const obj: Record<string, unknown> = {};
+      const arr: unknown[] = [];
+      ws();
+      while (src[i] !== close) {
+        if (i >= src.length) throw new Error("literal: unterminated");
+        if (c === "{") {
+          const k = value();
+          ws();
+          if (src[i++] !== ":") throw new Error("literal: expected :");
+          obj[String(k)] = value();
+        } else arr.push(value());
+        ws();
+        if (src[i] === ",") i++;
+        ws();
+      }
+      i++;
+      return c === "{" ? obj : arr;
+    }
+    if (c === "'" || c === '"') {
+      i++;
+      let out = "";
+      while (src[i] !== c) {
+        if (i >= src.length) throw new Error("literal: unterminated string");
+        if (src[i] === "\\") {
+          const e = src[i + 1];
+          out += e === "n" ? "\n" : e === "t" ? "\t" : e;
+          i += 2;
+        } else out += src[i++];
+      }
+      i++;
+      return out;
+    }
+    const word = /^(True|False|None|true|false|null|-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)/.exec(src.slice(i));
+    if (!word) throw new Error(`literal: unexpected ${src.slice(i, i + 10)}`);
+    i += word[0].length;
+    const w = word[0];
+    return w === "True" || w === "true" ? true : w === "False" || w === "false" ? false : w === "None" || w === "null" ? null : Number(w);
+  };
+  const out = value();
+  ws();
+  if (i < src.length) throw new Error("literal: trailing characters");
+  return out;
+}
+
 function closest(values: number[], target: number) {
   return values.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
 }
@@ -271,6 +398,7 @@ export function entryFromDescriptor(d: ModelDescriptor): ModelEntry {
     supportsDuration: !!f.duration,
     autoDuration: !!f.duration?.auto,
     maxLayers: f.layerCount?.max,
+    ...(f.voice ? { voices: f.voice.values, defaultVoice: f.voice.default ?? f.voice.values[0]?.id } : {}),
     options: d.options,
     mapInputs: (g: GenericInputs) => {
       const body: Record<string, unknown> = {
@@ -285,6 +413,8 @@ export function entryFromDescriptor(d: ModelDescriptor): ModelEntry {
       if (f.sourceImage && g.sourceImageUrl) body[f.sourceImage] = g.sourceImageUrl;
       if (f.layerCount && g.layerCount) body[f.layerCount.name] = Math.max(f.layerCount.min, Math.min(f.layerCount.max, g.layerCount));
       if (f.negativePrompt && g.negativePrompt) body[f.negativePrompt] = g.negativePrompt;
+      // Only a voice the schema lists is sent; otherwise the model's default voice reads.
+      if (f.voice && g.voice && f.voice.values.some((v) => v.id === g.voice)) body[f.voice.name] = g.voice;
       if (f.seed && g.seed !== undefined) body[f.seed] = g.seed;
       if (f.images && g.referenceImageUrls?.length) {
         body[f.images.name] = f.images.array ? g.referenceImageUrls.slice(0, f.images.max) : g.referenceImageUrls[0];

@@ -34,7 +34,7 @@ const ManifestSchema = z.looseObject({
   referenceVariants: z.array(z.looseObject({ id: z.string() })),
   refGenerations: z.array(z.looseObject({ id: z.string() })),
   nodeRuns: z.array(z.looseObject({ id: z.string() })),
-  assets: z.array(z.looseObject({ id: z.string(), sha256: z.string(), kind: z.enum(["image", "video"]), file: z.string() })),
+  assets: z.array(z.looseObject({ id: z.string(), sha256: z.string(), kind: z.enum(["image", "video", "audio"]), file: z.string() })),
 });
 
 const EXT_TYPE: Record<string, string> = {

@@ -3,13 +3,14 @@
 import { createContext, useContext, useState } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { AlertTriangle, ArrowRightToLine, Check, Film, ImagePlus, Layers, Loader2, Lock, LockOpen, Minus, Plus, Sparkles, SquareStack, Wand2, X } from "@/components/icons";
+import { AudioPlayer } from "@/components/media/audio-player";
 import { NodeCard, NodeChip, NodeField, NodePanel, NodeValue } from "@/components/nodes/node-card";
 import { Port } from "@/components/nodes/port";
 import { Thumb } from "@/components/bible/view-thumb";
 import { IconPill, Pill } from "@/components/ui/pill";
 import type { NodeRun } from "@/db/schema";
 import { estimateCostUsd, followsSourceLength, formatUsd, priceUnconfirmed } from "@/lib/cost/estimate";
-import { NODE_ORDER, NODE_SPECS, PORT_COLOR, PORT_LABEL, type GraphNodeData, type NodeType } from "@/lib/graph/types";
+import { NODE_ORDER, NODE_SPECS, PORT_COLOR, PORT_LABEL, VOICE_MAX_CHARS, VOICE_SAFE_CHARS, type GraphNodeData, type NodeType } from "@/lib/graph/types";
 import type { ModelInfo } from "@/lib/models/registry";
 import type { ProjectTree } from "@/lib/projects/queries";
 import { assetUrl } from "@/lib/store/api";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 const QUALITY_LABEL: Record<string, string> = { low: "basse", medium: "moyenne", high: "haute", xhigh: "très haute", max: "max" };
 import { ModelPicker } from "./model-picker";
 import { NODE_SHORTCUTS } from "./shortcuts";
+import { VoicePicker } from "./voice-picker";
 
 /** What every node of the project canvas can read and do. */
 export interface GraphContextValue {
@@ -74,7 +76,8 @@ function Ports({ type }: { type: NodeType }) {
   );
 }
 
-function Media({ assetId, kind, className }: { assetId: string; kind: "image" | "video"; className?: string }) {
+function Media({ assetId, kind, className }: { assetId: string; kind: "image" | "video" | "audio"; className?: string }) {
+  if (kind === "audio") return <AudioPlayer src={assetUrl(assetId)} className="w-full py-1" />;
   return kind === "video" ? (
     <video
       src={`${assetUrl(assetId)}#t=0.1`}
@@ -636,6 +639,165 @@ export const ReferenceToVideoNode = (p: Props) => <GeneratorNode {...p} type="re
 export const RemoveBackgroundNode = (p: Props) => <GeneratorNode {...p} type="removeBackground" />;
 export const DecomposeNode = (p: Props) => <GeneratorNode {...p} type="decompose" />;
 
+// --- Voice off --------------------------------------------------------------------------
+
+/** How each family lets the text steer the delivery, as its Atlas page documents it. */
+function deliveryHint(modelId?: string): string | null {
+  if (!modelId) return null;
+  if (/^elevenlabs\/v4/.test(modelId) || modelId === "mock/text-to-speech") {
+    return "Jeu : écris [whispers], [cheerfully], [sighs] ou [laughs] dans le texte.";
+  }
+  if (/^minimax\/speech-2\.8/.test(modelId)) return "Jeu : (laughs), (sighs), (breath) dans le texte ; pause : <#0.5#>.";
+  if (/^xai\/tts/.test(modelId)) return "Jeu : [pause] ou <whisper>texte</whisper> dans le texte.";
+  if (/gemini.*tts/.test(modelId)) return "Jeu : donne le ton en tête, en anglais : « Say cheerfully: … ».";
+  return null;
+}
+
+/** A voice reads a text: pick the model and the voice (free samples), generate, listen, download. */
+export function VoiceOverNode({ data, id, selected }: Props) {
+  const { models, runs, updateData, run, wired, inputText } = useGraph();
+  const choices = models.filter((m) => m.kind === "tts");
+  const model = choices.find((m) => m.id === data.modelId) ?? choices[0];
+  const voices = model?.voices ?? [];
+  const voiceId = data.voice ?? model?.defaultVoice;
+  const voice = voices.find((v) => v.id === voiceId);
+  const linked = wired(id, "prompt");
+  const [draft, setDraft] = useState(data.text ?? "");
+  const text = linked ? inputText(id) : draft.trim();
+  const chars = text.length;
+  const [variants, setVariants] = useState(1);
+  const unit = model ? estimateCostUsd(model, { chars }) : 0;
+  const unconfirmed = model ? priceUnconfirmed(model, undefined) : false;
+  const mine = runs.filter((r) => r.nodeId === id);
+  const status = runSummary(mine);
+  const hint = deliveryHint(model?.id);
+  const save = () => draft !== (data.text ?? "") && updateData(id, { text: draft });
+  return (
+    <NodeCard
+      title="Voix off"
+      width={300}
+      glow={status.running ? PORT_COLOR.audio : selected ? "var(--ring)" : undefined}
+      action={
+        <NodeChip
+          className="nodrag"
+          // The text typed is saved first: the server reads it from the canvas.
+          onMouseDown={save}
+          onClick={() => run(id, variants)}
+          disabled={!model || !chars || chars > VOICE_MAX_CHARS}
+          title={!chars ? "Écris d'abord le texte" : chars > VOICE_MAX_CHARS ? `${VOICE_MAX_CHARS} caractères au plus` : undefined}
+        >
+          <Sparkles /> {variants > 1 ? `Générer ×${variants}` : "Générer"}
+        </NodeChip>
+      }
+    >
+      <NodePanel>
+        <Ports type="voiceOver" />
+        <NodeField label="Modèle">
+          <ModelPicker kinds={["tts"]} value={model?.id} onChange={(modelId) => updateData(id, { modelId, voice: undefined })} />
+        </NodeField>
+        <NodeField label="Voix">
+          {model && voices.length ? (
+            <VoicePicker modelId={model.id} voices={voices} value={voice?.id} onChange={(v) => updateData(id, { voice: v })} />
+          ) : (
+            <span className="text-[11px] text-muted-foreground">{model ? "celle du modèle" : "—"}</span>
+          )}
+        </NodeField>
+        {linked ? (
+          <div className="mb-1">
+            <div className="mb-1 text-[10px] text-muted-foreground">Texte branché sur « texte » :</div>
+            <p className="nowheel max-h-28 overflow-y-auto rounded-md bg-surface p-2 text-[11px] leading-relaxed whitespace-pre-wrap">
+              {text || <span className="text-muted-foreground/60">(vide)</span>}
+            </p>
+          </div>
+        ) : (
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={save}
+            rows={6}
+            placeholder="Écris le texte que la voix va lire…"
+            className="nodrag nowheel mb-1 w-full resize-none rounded-md bg-surface p-2 text-[11px] leading-relaxed outline-none placeholder:text-muted-foreground/60"
+          />
+        )}
+        <div className="mb-1 flex items-baseline justify-between gap-2 text-[10px] text-muted-foreground">
+          <span className="min-w-0">{hint}</span>
+          <span className={cn("shrink-0 font-mono", chars > VOICE_MAX_CHARS ? "text-destructive" : chars > VOICE_SAFE_CHARS && "text-origin-proposed")}>
+            {chars.toLocaleString("fr-FR")} car.
+          </span>
+        </div>
+        {chars > VOICE_SAFE_CHARS && (
+          <p className="mb-1 text-[10px] text-origin-proposed">
+            <AlertTriangle className="mr-1 inline size-3" />
+            {chars > VOICE_MAX_CHARS
+              ? `Trop long : ${VOICE_MAX_CHARS.toLocaleString("fr-FR")} caractères au plus. Découpe le texte en plusieurs nodes.`
+              : `Au-delà de ${VOICE_SAFE_CHARS.toLocaleString("fr-FR")} caractères la génération peut couper : découpe plutôt en plusieurs nodes.`}
+          </p>
+        )}
+        <NodeField label="Variantes">
+          <div className="nodrag flex items-center gap-1">
+            <NodeValue className="min-w-0 cursor-pointer px-1.5" onClick={() => setVariants((v) => Math.max(1, v - 1))}>
+              <Minus />
+            </NodeValue>
+            <NodeValue mono className="min-w-9 justify-center">
+              {variants}
+            </NodeValue>
+            <NodeValue className="min-w-0 cursor-pointer px-1.5" onClick={() => setVariants((v) => Math.min(8, v + 1))}>
+              <Plus />
+            </NodeValue>
+          </div>
+        </NodeField>
+        <NodeField label="Coût estimé">
+          <NodeValue
+            mono
+            className={cn("justify-end", unconfirmed && "text-origin-proposed")}
+            title={
+              unconfirmed
+                ? "Prix du catalogue par 1 000 caractères, jamais vu sur une facture : NIKKA l'apprend au premier appel."
+                : "Prix déjà constaté sur une facture Atlas"
+            }
+          >
+            {unconfirmed ? "≈ " : ""}
+            {formatUsd(unit * variants)}
+          </NodeValue>
+        </NodeField>
+        <div className="mt-1 text-[10px] text-muted-foreground">
+          {mine.length === 0 ? "Aucune prise" : `${status.done} prise${status.done > 1 ? "s" : ""}`}
+          {status.running > 0 && <span className="text-port-audio"> · {status.running} en cours</span>}
+          {status.failed > 0 && <span className="text-destructive"> · {status.failed} échec</span>}
+        </div>
+      </NodePanel>
+      {mine.length > 0 && (
+        <div className="nowheel mt-1.5 max-h-72 space-y-1 overflow-y-auto rounded-[10px] bg-surface-2 p-1.5">
+          {mine.map((r, i) => {
+            const n = mine.length - i;
+            const spoke = voices.find((v) => v.id === r.meta?.voice);
+            return (
+              <div key={r.id} className="rounded-md bg-surface px-2 py-1" title={r.seed ? `seed ${r.seed}` : undefined}>
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                  <span>
+                    Prise {n}
+                    {spoke && ` · ${spoke.name}`}
+                  </span>
+                  {r.status === "failed" && <span className="text-destructive">échec</span>}
+                </div>
+                {r.status === "completed" && r.assetId ? (
+                  <AudioPlayer src={assetUrl(r.assetId)} download={`voix-off-${spoke?.name ?? r.meta?.voice ?? "nikka"}-${n}`} />
+                ) : r.status === "failed" ? (
+                  <p className="py-1 text-[10px] text-destructive">{r.error ?? "La génération a échoué"}</p>
+                ) : (
+                  <p className="flex items-center gap-1.5 py-1.5 text-[10px] text-muted-foreground">
+                    <Loader2 className="size-3 animate-spin" /> Génération en cours…
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </NodeCard>
+  );
+}
+
 // --- Composition ------------------------------------------------------------------------
 
 /** Stacks images as layers; the editor places them, "Rendre" flattens them (local, free). */
@@ -729,6 +891,7 @@ export const graphNodeTypes = {
   removeBackground: RemoveBackgroundNode,
   decompose: DecomposeNode,
   compose: ComposeNode,
+  voiceOver: VoiceOverNode,
 };
 
 // --- Palette ---------------------------------------------------------------------------
@@ -748,6 +911,7 @@ export const GROUP: Record<NodeType, string> = {
   removeBackground: "Calques",
   decompose: "Calques",
   compose: "Calques",
+  voiceOver: "Voix",
 };
 
 export function NodePalette({

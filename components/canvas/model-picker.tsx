@@ -19,6 +19,7 @@ export const KIND_LABEL: Record<ModelKind, string> = {
   r2v: "références → vidéo",
   cutout: "détourage",
   layers: "décomposition en calques",
+  tts: "voix off (texte → parole)",
   llm: "LLM",
 };
 
@@ -28,7 +29,7 @@ const FILTER_LABEL: Record<Filter, string> = { refs: "réf", videoRefs: "vidéo 
 export function price(usd: number | null | undefined, unit: string | null | undefined) {
   if (usd === null || usd === undefined) return "prix ?";
   const v = usd < 0.01 ? usd.toFixed(3) : usd.toFixed(2);
-  return `$${v}${unit ? ` / ${unit === "second" ? "s" : unit}` : ""}`;
+  return `$${v}${unit ? ` / ${unit === "second" ? "s" : unit === "kchar" ? "1 000 car." : unit}` : ""}`;
 }
 
 /** What a model accepts, read from its schema. */
@@ -147,7 +148,7 @@ export function ModelPicker({
               <X />
             </IconPill>
           </div>
-          {kind !== "llm" && (
+          {kind !== "llm" && kind !== "tts" && (
             <div className="mb-1 flex items-center gap-1 px-1.5">
               <span className="text-[9px] text-muted-foreground">Doit accepter :</span>
               {(Object.keys(FILTER_LABEL) as Filter[]).map((f) => (

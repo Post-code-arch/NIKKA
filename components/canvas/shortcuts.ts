@@ -20,6 +20,7 @@ export const NODE_SHORTCUTS: Record<NodeType, string> = {
   removeBackground: "B",
   decompose: "D",
   compose: "C",
+  voiceOver: "O",
 };
 
 export const NODE_BY_KEY: Record<string, NodeType> = Object.fromEntries(
@@ -32,6 +33,7 @@ export const CANVAS_SHORTCUTS: [string, string][] = [
   ["T  I  V  R  N  E", "Texte · Image · Vidéo · Référence · Négatif · Prompt enhancer"],
   ["1  2  3  4  5", "Texte → image · Texte → vidéo · Image → vidéo · Vidéo → vidéo · Références → vidéo"],
   ["B  D  C", "Détourer · Décomposer en calques · Composition"],
+  ["O", "Voix off"],
   ["(un node sélectionné)", "le nouveau node se place à côté et se branche dessus"],
   ["Double-clic", "Ajouter un node à cet endroit"],
   ["Clic droit + glisser", "Sélectionner une zone (Ctrl+clic sur Mac, Maj pour ajouter)"],

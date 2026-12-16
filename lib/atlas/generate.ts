@@ -4,7 +4,7 @@ import { atlasJson } from "./http";
 import { mockSubmit } from "./mock";
 import { SubmitResponseSchema } from "./schemas";
 
-export type GenerationEndpoint = "generateImage" | "generateVideo";
+export type GenerationEndpoint = "generateImage" | "generateVideo" | "generateAudio";
 
 /**
  * Body sent to Atlas: `model` plus the model's own parameters, already mapped
@@ -22,7 +22,7 @@ async function submit(endpoint: GenerationEndpoint, body: GenerationBody): Promi
   assertServer();
   if (isMockMode()) {
     return {
-      predictionId: mockSubmit(endpoint === "generateImage" ? "image" : "video", body),
+      predictionId: mockSubmit(endpoint === "generateImage" ? "image" : endpoint === "generateAudio" ? "audio" : "video", body),
       endpoint,
       status: "created",
     };
@@ -42,4 +42,9 @@ export function generateImage(body: GenerationBody) {
 
 export function generateVideo(body: GenerationBody) {
   return submit("generateVideo", body);
+}
+
+/** Text to speech (and other audio models): same flow, async prediction then poll. */
+export function generateAudio(body: GenerationBody) {
+  return submit("generateAudio", body);
 }

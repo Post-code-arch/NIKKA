@@ -1,8 +1,8 @@
 import { choicesOf, optionKey, type ModelOptions } from "@/lib/models/options";
 
-/** PRD §11: unit price × (images | seconds) × variants. */
+/** PRD §11: unit price × (images | seconds | thousands of characters) × variants. */
 export interface PricingLike {
-  pricing: { unit: "image" | "second" | "request"; usd: number };
+  pricing: { unit: "image" | "second" | "request" | "kchar"; usd: number };
   /** Durations the model accepts; a request is snapped to the closest one. */
   durations?: number[];
   /** Real unit price learned per definition / quality ("4K", "1080p · high"). */
@@ -17,10 +17,11 @@ export function followsSourceLength(model: { kind: string; durations?: number[];
 
 export function estimateCostUsd(
   model: PricingLike,
-  opts: { seconds?: number; variants?: number; option?: string } = {},
+  opts: { seconds?: number; variants?: number; option?: string; chars?: number } = {},
 ): number {
   const variants = Math.max(1, opts.variants ?? 1);
-  const units = model.pricing.unit === "second" ? billedSeconds(model, opts.seconds ?? 0) : 1;
+  const unit = model.pricing.unit;
+  const units = unit === "second" ? billedSeconds(model, opts.seconds ?? 0) : unit === "kchar" ? Math.max(0, opts.chars ?? 0) / 1000 : 1;
   return round(unitPriceFor(model, opts.option) * units * variants);
 }
 

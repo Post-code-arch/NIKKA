@@ -70,7 +70,9 @@ export const GET = handle(async (req: Request) => {
     found.map(async (m): Promise<CatalogItem> => {
       const kind = classify(m)!;
       const llm = kind === "llm" ? ((m.price?.actual ?? m.price?.origin) as { output_price?: string } | undefined) : undefined;
-      const price = llm ? { usd: Number(llm.output_price ?? NaN), unit: "M tokens (sortie)" } : unitPrice(m);
+      const base = llm ? { usd: Number(llm.output_price ?? NaN), unit: "M tokens (sortie)" } : unitPrice(m);
+      // Voices are billed per 1,000 characters (the catalog often gives no unit).
+      const price = kind === "tts" && base ? { ...base, unit: "kchar" } : base;
       const caps = kind === "llm" ? { caps: {} } : await capsOf(m);
       const side = (m.price?.actual ?? m.price?.origin ?? {}) as { input_price?: string; output_price?: string };
       return {

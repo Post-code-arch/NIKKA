@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Project canvas: a free node graph, independent of sequences and shots.
  * Node types: inputs (text, image, video, bible reference, negative), a
- * prompt enhancer (LLM) and three generators (text → image, text → video, image → video). New node types (V2: depth,
+ * prompt enhancer (LLM), generators (images, videos, a voice off) and layer tools. New node types (V2: depth,
  * mask, relight…) are added here without touching the engine.
  */
 
@@ -11,12 +11,13 @@ import { z } from "zod";
  * "negative" is its own type so a negative prompt is never wired into a prompt by mistake.
  * "layers" is a stack of positioned images (a decomposed image) that a Composition reassembles.
  */
-export type PortType = "text" | "image" | "video" | "negative" | "layers";
+export type PortType = "text" | "image" | "video" | "audio" | "negative" | "layers";
 
 export const PORT_COLOR: Record<PortType, string> = {
   text: "var(--port-text)",
   image: "var(--port-image)",
   video: "var(--port-video)",
+  audio: "var(--port-audio)",
   negative: "var(--port-negative)",
   layers: "var(--port-layers)",
 };
@@ -25,6 +26,7 @@ export const PORT_LABEL: Record<PortType, string> = {
   text: "texte",
   image: "image",
   video: "vidéo",
+  audio: "voix",
   negative: "négatif",
   layers: "calques",
 };
@@ -54,6 +56,7 @@ export const NODE_TYPES = [
   "removeBackground",
   "decompose",
   "compose",
+  "voiceOver",
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 
@@ -63,12 +66,17 @@ export interface NodeSpec {
   inputs: PortSpec[];
   outputs: PortSpec[];
   /** Generators call a model of this kind and produce results. */
-  model?: "t2i" | "t2v" | "i2v" | "v2v" | "r2v" | "cutout" | "layers";
+  model?: "t2i" | "t2v" | "i2v" | "v2v" | "r2v" | "cutout" | "layers" | "tts";
   /** Other model kinds the node may use (text → image with references uses an edit model). */
   altModels?: ("i2i" | "r2v")[];
   /** Calls the LLM (text in, text out). */
   llm?: boolean;
 }
+
+/** Hard limit of one voice off (ElevenLabs refuses more than 10,000 characters). */
+export const VOICE_MAX_CHARS = 10_000;
+/** Above this, voices tend to drift: better split the text over several nodes. */
+export const VOICE_SAFE_CHARS = 3_000;
 
 export const NODE_SPECS: Record<NodeType, NodeSpec> = {
   text: {
@@ -203,6 +211,13 @@ export const NODE_SPECS: Record<NodeType, NodeSpec> = {
     ],
     outputs: [{ id: "image", type: "image" }],
   },
+  voiceOver: {
+    label: "Voix off",
+    description: "Une voix lit ton texte (ElevenLabs, MiniMax, Gemini…) : à écouter et télécharger",
+    inputs: [{ id: "prompt", type: "text", label: "texte", multiple: true, optional: true }],
+    outputs: [{ id: "audio", type: "audio", label: "voix" }],
+    model: "tts",
+  },
 };
 
 export const NODE_ORDER: NodeType[] = [...NODE_TYPES];
@@ -265,6 +280,8 @@ export const GraphNodeDataSchema = z.looseObject({
   /** decompose: most images to get back (base + layers); the layer sent on "calque choisi" (0 = base). */
   layerCount: z.number().int().min(2).max(100).optional(),
   layerIndex: z.number().int().min(0).max(100).optional(),
+  /** voice off: the voice reading the text (one of the model's voices). */
+  voice: z.string().max(200).optional(),
   /** compose: the frame and each layer's placement (see ComposeConfig). */
   compose: z.lazy(() => ComposeConfigSchema).optional(),
 });

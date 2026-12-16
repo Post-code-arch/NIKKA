@@ -161,7 +161,7 @@ export const assets = sqliteTable(
   "assets",
   {
     id: id(),
-    kind: text("kind").$type<"image" | "video">().notNull(),
+    kind: text("kind").$type<"image" | "video" | "audio">().notNull(),
     /** Path relative to the project root, under storage/assets/. */
     path: text("path").notNull(),
     width: integer("width"),
@@ -220,6 +220,8 @@ export interface NodeRunMeta {
   height?: number;
   /** Base first (z 0), then layers bottom-up. */
   layers?: RunLayer[];
+  /** Voice off: the voice id that read the text. */
+  voice?: string;
 }
 
 export const nodeRuns = sqliteTable(
@@ -230,7 +232,7 @@ export const nodeRuns = sqliteTable(
     /** Legacy: results made in a per-shot canvas before the project canvas. */
     shotId: text("shot_id").references(() => shots.id, { onDelete: "set null" }),
     nodeId: text("node_id").notNull(),
-    kind: text("kind").$type<"image" | "video">().notNull(),
+    kind: text("kind").$type<"image" | "video" | "audio">().notNull(),
     model: text("model").notNull(),
     prompt: text("prompt").notNull(),
     params: text("params", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
@@ -261,7 +263,7 @@ export const jobs = sqliteTable(
     refGenerationId: text("ref_generation_id").references(() => refGenerations.id, { onDelete: "cascade" }),
     nodeRunId: text("node_run_id").references(() => nodeRuns.id, { onDelete: "cascade" }),
     predictionId: text("prediction_id").notNull(),
-    endpoint: text("endpoint").$type<"generateImage" | "generateVideo">().notNull(),
+    endpoint: text("endpoint").$type<"generateImage" | "generateVideo" | "generateAudio">().notNull(),
     status: text("status").$type<JobStatus>().notNull().default("active"),
     attempts: integer("attempts").notNull().default(0),
     lastPolledAt: integer("last_polled_at"),
